@@ -280,7 +280,7 @@ export default function FiscalSetup({ business }) {
     return (
       <div className="vform">
         <section className="card vsection">
-          <span className={`inv-status pending`}>{status.label}</span>
+          <span className={`fac-status pending`}>{status.label}</span>
           <h2 className="fs-h">Recibimos tu solicitud</h2>
           <p className="muted">La revisamos y te avisamos por aquí cuando la facturación digital esté activa.</p>
           <ol className="fs-timeline">

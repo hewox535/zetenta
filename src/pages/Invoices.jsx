@@ -41,10 +41,10 @@ function Mark({ text, q }) {
 }
 
 function StatusPill({ inv, voided }) {
-  if (inv.doc_type !== 'factura') return <span className="inv-status note">{DOC_TITLES[inv.doc_type]}</span>;
-  if (voided) return <span className="inv-status void">Anulada</span>;
-  if (inv.control_status === 'assigned') return <span className="inv-status ok">Emitida</span>;
-  return <span className="inv-status pending" title="El número de control lo asigna la imprenta digital">Control pendiente</span>;
+  if (inv.doc_type !== 'factura') return <span className="fac-status note">{DOC_TITLES[inv.doc_type]}</span>;
+  if (voided) return <span className="fac-status void">Anulada</span>;
+  if (inv.control_status === 'assigned') return <span className="fac-status ok">Emitida</span>;
+  return <span className="fac-status pending" title="El número de control lo asigna la imprenta digital">Control pendiente</span>;
 }
 
 export default function Invoices() {
@@ -84,7 +84,7 @@ export default function Invoices() {
     return (
       <div className="page">
         <header className="page-head"><div><h1>Facturas</h1><p className="page-sub">Facturación digital de {business?.name}.</p></div></header>
-        <div className="card inv-empty">
+        <div className="card fac-empty">
           <h2>La facturación digital aún no está activa</h2>
           <p className="muted">Completa la solicitud en Negocio → Facturación. Cuando esté activa, cada venta puede salir con su factura.</p>
           <Link className="btn primary" to="/settings?seccion=facturacion">Ir a la solicitud</Link>
@@ -106,7 +106,7 @@ export default function Invoices() {
       </header>
 
       {pending > 0 && (
-        <div className="inv-banner" role="note">
+        <div className="fac-banner" role="note">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" strokeWidth="1.8" /><path d="M12 7.5v5M12 16h.01" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
           <p><b>{pending} {pending === 1 ? 'documento tiene' : 'documentos tienen'} el número de control pendiente.</b> La imprenta digital lo asignará cuando se conecte el servicio; mientras tanto, la numeración y los montos ya quedan registrados.</p>
         </div>
@@ -120,20 +120,20 @@ export default function Invoices() {
       </div>
 
       <div className="card fin-board">
-        <div className="inv-toolbar">
-          <div className="inv-search">
+        <div className="fac-toolbar">
+          <div className="fac-search">
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" strokeWidth="1.8" /><path d="M16 16l4 4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
             <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Buscar facturas"
               placeholder="Buscar por cliente, cédula/RIF o número…"
               onKeyDown={(e) => { if (e.key === 'Escape' && query) { e.stopPropagation(); setQuery(''); } }} />
-            {query && <button type="button" className="inv-search-clear" aria-label="Borrar búsqueda" onClick={() => setQuery('')}>×</button>}
+            {query && <button type="button" className="fac-search-clear" aria-label="Borrar búsqueda" onClick={() => setQuery('')}>×</button>}
           </div>
-          <select className="inv-month" value={month} aria-label="Mes" onChange={(e) => setMonth(e.target.value)}>
+          <select className="fac-month" value={month} aria-label="Mes" onChange={(e) => setMonth(e.target.value)}>
             {lastMonths(18).map((m) => <option key={m} value={m}>{monthLabel(m)}</option>)}
           </select>
           <BranchSelect filter={bf} />
         </div>
-        {q && rows && <p className="inv-count">{shown.length} {shown.length === 1 ? 'resultado' : 'resultados'} para «{query.trim()}»</p>}
+        {q && rows && <p className="fac-count">{shown.length} {shown.length === 1 ? 'resultado' : 'resultados'} para «{query.trim()}»</p>}
 
         {error && <div className="form-error">{error}</div>}
         {!rows ? (
@@ -146,7 +146,7 @@ export default function Invoices() {
           </div>
         ) : (
           <>
-            <table className="inv-table">
+            <table className="fac-table">
               <colgroup><col style={{ width: '17%' }} /><col style={{ width: '14%' }} /><col /><col style={{ width: '17%' }} /><col style={{ width: '18%' }} /></colgroup>
               <thead>
                 <tr><th>Documento</th><th>Fecha</th><th>Cliente</th><th>Estado</th><th className="r">Total</th></tr>
@@ -166,9 +166,9 @@ export default function Invoices() {
                 ))}
               </tbody>
             </table>
-            <div className="inv-cards">
+            <div className="fac-cards">
               {page.map((i) => (
-                <Link key={i.id} to={`/invoices/${i.id}`} className="inv-card">
+                <Link key={i.id} to={`/invoices/${i.id}`} className="fac-card">
                   <strong>{DOC_TITLES[i.doc_type]} Nº <Mark text={invoiceNo(i.number)} q={q} /></strong>
                   <strong className="r">{i.doc_type === 'nota_credito' ? '−' : i.doc_type === 'nota_debito' ? '+' : ''}{bs(i.total_ves)}</strong>
                   <span className="muted"><Mark text={i.customer?.name} q={q} /> · <Mark text={i.customer?.document} q={q} /></span>
@@ -179,7 +179,7 @@ export default function Invoices() {
               ))}
             </div>
             {shown.length > limit && (
-              <div className="inv-more">
+              <div className="fac-more">
                 <button type="button" className="btn ghost" onClick={() => setLimit((l) => l + PAGE)}>
                   Ver más ({shown.length - limit} {shown.length - limit === 1 ? 'restante' : 'restantes'})
                 </button>
