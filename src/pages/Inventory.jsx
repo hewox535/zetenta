@@ -114,7 +114,9 @@ function downloadInvTemplate(axisNames = []) {
 }
 
 const MOVE_LABELS = { in: 'Entrada', out: 'Salida', adjustment: 'Ajuste' };
-const STOCK_FILTERS = [['all', 'Todas'], ['in', 'Con stock'], ['low', 'Stock bajo'], ['out', 'Sin stock']];
+// "Con stock" es el filtro principal y el de entrada: lo agotado se ve a pedido.
+const STOCK_FILTERS = [['in', 'Con stock'], ['low', 'Stock bajo'], ['out', 'Sin stock'], ['all', 'Todas']];
+const DEFAULT_STOCK = 'in';
 
 const variantsOf = (p) => p.product_variants || [];
 const mediaOf = (p) => (p.product_media || []).slice().sort((a, b) => a.sort_order - b.sort_order);
@@ -209,7 +211,7 @@ export default function Inventory() {
 
   // Filtros agrupados en un botón, orden de la tabla e importación.
   const [filterOpen, setFilterOpen] = useState(false);
-  const [stockFilter, setStockFilter] = useState('all');  // 'all' | 'in' | 'low' | 'out'
+  const [stockFilter, setStockFilter] = useState(DEFAULT_STOCK);  // 'in' (por defecto) | 'low' | 'out' | 'all'
   const [sort, setSort] = useState({ key: 'name', dir: 'asc' });
   const filterRef = useRef(null);
   const importRef = useRef(null);
@@ -325,21 +327,25 @@ export default function Inventory() {
     ...(p.product_terms || []).map((pt) => termName.get(pt.term_id)),
   ].some((s) => s && normHeader(s).includes(q));
 
-  const visibleProducts = (products || []).filter((p) => {
+  const passes = (p, sf) => {
     if (ptype === 'variants' && isSimple(p)) return false;
     if (ptype === 'simple' && !isSimple(p)) return false;
     if (offerOnly && !hasOffer(p)) return false;
-    if (stockFilter !== 'all') {
+    if (sf !== 'all') {
       const n = variantsOf(p).reduce((acc, v) => acc + branchStock(v, branchId), 0);
       const has = tracksStock(p) ? n > 0 : hasAvail(p);
-      if (stockFilter === 'in' && !has) return false;
-      if (stockFilter === 'out' && has) return false;
-      if (stockFilter === 'low' && !productHasLow(p)) return false;
+      if (sf === 'in' && !has) return false;
+      if (sf === 'out' && has) return false;
+      if (sf === 'low' && !productHasLow(p)) return false;
     }
     if (!matchesSearch(p)) return false;
     return Object.entries(filters).every(([, termId]) =>
       !termId || (p.product_terms || []).some((pt) => pt.term_id === termId));
-  });
+  };
+  const visibleProducts = (products || []).filter((p) => passes(p, stockFilter));
+  // Con "Con stock" puesto, cuántos agotados coinciden con lo demás (búsqueda, filtros):
+  // se avisa para que un producto recién creado en 0 o buscado no "desaparezca".
+  const hiddenOut = stockFilter === 'in' ? (products || []).filter((p) => passes(p, 'out')).length : 0;
   const filterables = taxonomies.filter((t) => t.taxonomy_terms.length > 0);
 
   // ---------- Abrir modal ----------
@@ -886,14 +892,14 @@ export default function Inventory() {
   const noPrice = all.filter((p) => !(Number(p.price) > 0));
   const activeFilters = [
     ptype !== 'all' && { key: 'ptype', label: ptype === 'variants' ? 'Con variantes' : 'Simples', clear: () => setPtype('all') },
-    stockFilter !== 'all' && { key: 'stock', label: STOCK_FILTERS.find(([k]) => k === stockFilter)[1], clear: () => setStockFilter('all') },
+    stockFilter !== DEFAULT_STOCK && { key: 'stock', label: STOCK_FILTERS.find(([k]) => k === stockFilter)[1], clear: () => setStockFilter(DEFAULT_STOCK) },
     offerOnly && { key: 'offer', label: 'En oferta', clear: () => setOfferOnly(false) },
     ...Object.entries(filters).filter(([, v]) => v).map(([taxId, termId]) => ({
       key: taxId, label: `${taxonomies.find((t) => t.id === taxId)?.name}: ${termName.get(termId)}`,
       clear: () => setFilters((f) => ({ ...f, [taxId]: '' })),
     })),
   ].filter(Boolean);
-  const clearFilters = () => { setPtype('all'); setStockFilter('all'); setOfferOnly(false); setFilters({}); };
+  const clearFilters = () => { setPtype('all'); setStockFilter(DEFAULT_STOCK); setOfferOnly(false); setFilters({}); };
 
   // Acciones de stock de una variación (entrada, salida, traslado) desde la lista.
   const stockItems = (p, v, label) => [
@@ -1181,9 +1187,16 @@ export default function Inventory() {
 
           {visibleProducts.length === 0 ? (
             <div className="fin-empty">
-              <p className="fin-empty-title">Ningún producto coincide</p>
-              <p className="muted">Prueba con otra búsqueda o quita algún filtro.</p>
-              <button type="button" className="btn" onClick={() => { clearFilters(); setSearch(''); }}>Quitar filtros</button>
+              <p className="fin-empty-title">{hiddenOut > 0 ? 'Ningún producto con stock coincide' : 'Ningún producto coincide'}</p>
+              <p className="muted">
+                {hiddenOut > 0
+                  ? `${hiddenOut === 1 ? 'Hay 1 producto sin stock que coincide' : `Hay ${hiddenOut} productos sin stock que coinciden`}.`
+                  : 'Prueba con otra búsqueda o quita algún filtro.'}
+              </p>
+              <div className="inv-empty-actions">
+                {hiddenOut > 0 && <button type="button" className="btn primary" onClick={() => setStockFilter('out')}>Ver sin stock</button>}
+                <button type="button" className="btn" onClick={() => { clearFilters(); setSearch(''); }}>Quitar filtros</button>
+              </div>
             </div>
           ) : (
             <>
@@ -1434,9 +1447,16 @@ export default function Inventory() {
               </div>
 
               <div className="inv-foot">
-                {visibleProducts.length === products.length
-                  ? `${products.length} ${products.length === 1 ? 'producto' : 'productos'}`
-                  : `${visibleProducts.length} de ${products.length} productos`}
+                <span>
+                  {visibleProducts.length === products.length
+                    ? `${products.length} ${products.length === 1 ? 'producto' : 'productos'}`
+                    : `${visibleProducts.length} de ${products.length} productos`}
+                </span>
+                {hiddenOut > 0 && (
+                  <button type="button" className="fm-link" onClick={() => setStockFilter('all')}>
+                    {hiddenOut === 1 ? 'Ver también 1 sin stock' : `Ver también ${hiddenOut} sin stock`}
+                  </button>
+                )}
               </div>
             </>
           )}

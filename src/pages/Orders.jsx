@@ -882,7 +882,10 @@ export default function Orders() {
     return m;
   }, [taxonomies]);
 
-  const visible = (products || []).filter((p) => {
+  // Lo que no se puede vender en esta sucursal (sin stock, o Agotado si no lleva
+  // inventario) no sale en el POS: se repone o se reactiva desde Inventario.
+  const inStockHere = (p) => variantsOf(p).some((v) => sellable(p, v, branchId));
+  const matches = (products || []).filter((p) => {
     if (offerOnly && !hasOffer(p)) return false;
     const q = search.toLowerCase();
     if (search && !p.name.toLowerCase().includes(q)
@@ -891,6 +894,8 @@ export default function Orders() {
     return Object.entries(filters).every(([, termId]) =>
       !termId || (p.product_terms || []).some((pt) => pt.term_id === termId));
   });
+  const visible = matches.filter(inStockHere);
+  const hiddenOut = matches.length - visible.length;
 
   async function onFinish() {
     setError(null);
@@ -1068,7 +1073,9 @@ export default function Orders() {
                 <div className="empty">
                   {products.length === 0
                     ? <>Aún no tienes productos. Agrégalos en <Link to="/inventory">Inventario</Link>.</>
-                    : 'Ningún producto coincide con la búsqueda.'}
+                    : hiddenOut > 0
+                      ? <span>{hiddenOut === 1 ? 'El producto que coincide está sin stock' : `Los ${hiddenOut} productos que coinciden están sin stock`}{branches.length > 1 && currentBranch ? ` en ${currentBranch.name}` : ''}. Repón en <Link to="/inventory">Inventario</Link> para venderlos.</span>
+                      : 'Ningún producto coincide con la búsqueda.'}
                 </div>
               ) : (
                 <div className="product-grid">
