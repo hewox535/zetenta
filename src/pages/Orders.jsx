@@ -463,8 +463,11 @@ export default function Orders() {
   // Con Cashea elegido la venta va a precio de lista, desde el momento en que
   // se toca el método (aunque todavía no tenga monto). El servidor mira lo mismo.
   const clampPct = (v) => Math.min(0.99, Math.max(0, (Number(v) || 0) / 100));
-  const baseD = choice === 'none' ? 0 : clampPct(discCfg.usd.pct);
-  const baseDv = choice === 'none' ? 0 : clampPct(discCfg.ves.pct);
+  // El personalizado reemplaza al de contado: la venta lleva exactamente el %
+  // que escribió la cajera (no el mayor de los dos). Igual en create_order().
+  const noContado = (c) => c === 'none' || c === 'custom';
+  const baseD = noContado(choice) ? 0 : clampPct(discCfg.usd.pct);
+  const baseDv = noContado(choice) ? 0 : clampPct(discCfg.ves.pct);
   // El negocio usa descuentos de contado (si no, no se muestra la sección).
   const bizD = clampPct(business?.foreign_discount_percent);
   const bizDv = clampPct(business?.local_discount_percent);
@@ -597,7 +600,7 @@ export default function Orders() {
   const changeDisc = (kind, patch) => {
     const nextCfg = { ...discCfg, [kind]: { ...discCfg[kind], ...patch } };
     setDiscCfg(nextCfg);
-    if (!casheaSelected && choice !== 'none') {
+    if (!casheaSelected && !noContado(choice)) {
       rescaleCash(ratesFor(clampPct(nextCfg.usd.pct), clampPct(nextCfg.ves.pct), promoDs));
     }
   };
@@ -605,7 +608,7 @@ export default function Orders() {
   // para seguir cubriendo la misma parte de la venta.
   const pickChoice = (next, dsOverride) => {
     const ds = dsOverride || discounts.find((x) => x.id === next) || null;
-    const off = next === 'none';
+    const off = noContado(next);
     setChoice(next);
     // Con Cashea el efecto de abajo recalcula lo financiado y la inicial.
     if (!casheaSelected) {
@@ -639,7 +642,7 @@ export default function Orders() {
           : t.length ? `Solo ${t.join(', ')} · ${hits ? `${hits} ${hits === 1 ? 'art.' : 'arts.'} en esta venta` : 'ninguno en esta venta'}` : 'Toda la venta',
       };
     }),
-    { id: 'custom', name: 'Personalizado', meta: 'Un % propio para esta venta, con nombre opcional',
+    { id: 'custom', name: 'Personalizado', meta: hasContado ? 'Un % propio para toda la venta, en lugar del de contado' : 'Un % propio para esta venta, con nombre opcional',
       pct: choice === 'custom' && parseAmt(custom.pct) > 0 ? `−${parseAmt(custom.pct)}%` : null },
     { id: 'none', name: 'Ninguno', meta: 'La venta va a precio de lista' },
   ].filter(Boolean);
