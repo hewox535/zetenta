@@ -7,7 +7,7 @@ import '../components/invoices.css';
 import './finance.css';
 import { useAuth } from '../context/AuthContext';
 import OrderReceipt from '../components/OrderReceipt';
-import { formatDate } from '../lib/calc';
+import { formatDate, formatTime } from '../lib/calc';
 
 export default function OrderView() {
   const { id } = useParams();
@@ -74,7 +74,7 @@ export default function OrderView() {
       </header>
       {order.cancelled_at && (
         <div className="form-error no-print">
-          Venta cancelada el {formatDate(order.cancelled_at)}
+          Venta cancelada el {formatDate(order.cancelled_at)} a las {formatTime(order.cancelled_at)}
           {order.cancel_reason ? ` · ${order.cancel_reason}` : ''}. Los productos volvieron al inventario.
         </div>
       )}

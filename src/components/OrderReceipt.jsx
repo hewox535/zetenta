@@ -1,4 +1,4 @@
-import { usd, bs, money, formatDate } from '../lib/calc';
+import { usd, bs, money, formatDate, formatTime } from '../lib/calc';
 import { useBranch } from '../context/BranchContext';
 
 // Recibo de pedido con formato de ticket. Se usa tanto en la pantalla de
@@ -27,7 +27,7 @@ export default function OrderReceipt({ business, order }) {
         {business?.rif && <div className="receipt-muted">{business.rif}</div>}
         {branch && <div className="receipt-muted">Sucursal {branch.name}{branch.address ? ` · ${branch.address}` : ''}</div>}
         <div className="receipt-muted">Venta Nº {order.number}</div>
-        <div className="receipt-muted">{formatDate(order.created_at)}</div>
+        <div className="receipt-muted">{formatDate(order.created_at)} · {formatTime(order.created_at)}</div>
         {order.customer_name && <div className="receipt-muted">Cliente: {order.customer_name}</div>}
         {order.created_by_name && <div className="receipt-muted">Atendido por: {order.created_by_name}</div>}
       </div>

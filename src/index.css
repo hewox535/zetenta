@@ -301,6 +301,9 @@ table.list .centro, table.list th.centro { text-align: center; }
 .row-cancelled td { opacity: .6; }
 /* Historial de ventas: total cobrado, descuento y crédito */
 .oh-amount { font-variant-numeric: tabular-nums; }
+/* Fecha y hora de la venta (hora de Caracas): la hora va debajo, más tenue. */
+td.oh-when { white-space: nowrap; font-variant-numeric: tabular-nums; }
+td.oh-when > span { display: block; font-size: 12px; color: var(--text-2); }
 td.oh-amount { display: table-cell; }
 td.oh-amount > * { display: block; }
 .oh-total { font-weight: 600; color: var(--text); }
@@ -1643,6 +1646,9 @@ table.sheet td.s-firma { font-size: 12px; font-weight: 700; }
   .mcard-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
   .mcard-title { font-weight: 600; font-size: 14.5px; }
   .mcard-info .muted { font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  /* La fecha y la hora nunca se cortan: si no caben juntas, la hora baja de línea. */
+  .mcard-info .muted.oh-when-m { white-space: normal; overflow: visible; display: flex; flex-wrap: wrap; column-gap: 4px; font-variant-numeric: tabular-nums; }
+  .oh-when-m > span { white-space: nowrap; }
   .mcard-info-link { text-decoration: none; color: inherit; }
   .mcard-actions { flex: 0 0 auto; display: grid; grid-template-columns: repeat(2, 38px); gap: 4px; }
   .mcard-actions .icon-btn { width: 38px; height: 38px; }

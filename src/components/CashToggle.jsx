@@ -10,14 +10,15 @@ import {
   closeCashSession, addCashMovement, deleteCashMovement, countOrphanOrders, fetchStaff,
 } from '../lib/api';
 import { fetchBcvRates, resolveRate } from '../lib/rates';
-import { usd, bs, formatDate } from '../lib/calc';
+import { usd, bs, formatDate, formatTime, isTodayVE } from '../lib/calc';
 import { CASH_EVENT, notifyCashChanged } from '../lib/cashEvents';
 
 
 const amount = (n, currency) => (currency === 'USD' ? usd(n) : bs(n));
 const num = (v) => (v === '' || v === null || v === undefined ? null : Number(String(v).replace(',', '.')));
-const hour = (iso) => new Date(iso).toLocaleTimeString('es-VE', { hour: 'numeric', minute: '2-digit' });
-const sameDay = (iso) => new Date(iso).toDateString() === new Date().toDateString();
+// Siempre en hora de Caracas, aunque el equipo tenga otra zona.
+const hour = formatTime;
+const sameDay = isTodayVE;
 
 
 // Caja en la parte de arriba del menú lateral, por sucursal (la elegida en el
