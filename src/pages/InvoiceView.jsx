@@ -73,10 +73,10 @@ export default function InvoiceView() {
           <h1>{DOC_TITLES[inv.doc_type]} {invoiceNo(inv.number)}</h1>
           <p className="page-sub">
             {inv.customer?.name} · {inv.customer?.document}
-            {creditNote && <> · <span className="inv-status void">Anulada</span></>}
+            {creditNote && <> · <span className="fac-status void">Anulada</span></>}
           </p>
         </div>
-        <div className="page-actions inv-actions">
+        <div className="page-actions fac-actions">
           <Link to="/invoices" className="btn ghost">Facturas</Link>
           {inv.order_id && <Link to={`/orders/${inv.order_id}`} className="btn ghost">Ver venta</Link>}
           {inv.doc_type === 'factura' && !creditNote && isBusinessAdmin && (
@@ -90,7 +90,7 @@ export default function InvoiceView() {
       </header>
 
       {pending && (
-        <div className="inv-banner no-print" role="note">
+        <div className="fac-banner no-print" role="note">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" strokeWidth="1.8" /><path d="M12 7.5v5M12 16h.01" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
           <p>
             <b>Número de control pendiente.</b> Este documento ya tiene todo lo que exige la norma y su número correlativo.
@@ -106,7 +106,7 @@ export default function InvoiceView() {
       )}
 
       {debitNotes.length > 0 && (
-        <div className="inv-banner no-print inv-banner-info" role="note">
+        <div className="fac-banner no-print fac-banner-info" role="note">
           <p>
             {debitNotes.length === 1 ? 'Tiene una nota de débito: ' : `Tiene ${debitNotes.length} notas de débito: `}
             {debitNotes.map((d, k) => (

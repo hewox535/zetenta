@@ -22,28 +22,28 @@ export default function InvoiceDoc({ inv, logoUrl, related }) {
   const pendingControl = inv.control_status !== 'assigned' || !inv.control_number;
 
   return (
-    <article className="inv-doc" aria-label={`${DOC_TITLES[inv.doc_type]} ${invoiceNo(inv.number)}`}>
-      <header className="inv-head">
-        <div className="inv-issuer">
-          {logoUrl && <img className="inv-logo" src={logoUrl} alt="" />}
-          <strong className="inv-legal">{inv.issuer?.legal_name}</strong>
+    <article className="fac-doc" aria-label={`${DOC_TITLES[inv.doc_type]} ${invoiceNo(inv.number)}`}>
+      <header className="fac-head">
+        <div className="fac-issuer">
+          {logoUrl && <img className="fac-logo" src={logoUrl} alt="" />}
+          <strong className="fac-legal">{inv.issuer?.legal_name}</strong>
           <span>RIF {inv.issuer?.rif}</span>
           <span>{inv.issuer?.fiscal_address}{inv.issuer?.city ? `, ${inv.issuer.city}` : ''}</span>
           {inv.issuer?.phone && <span>Tel. {inv.issuer.phone}</span>}
         </div>
-        <div className="inv-box">
-          <span className="inv-kind">{DOC_TITLES[inv.doc_type]}</span>
+        <div className="fac-box">
+          <span className="fac-kind">{DOC_TITLES[inv.doc_type]}</span>
           <dl>
-            <dt>Nº</dt><dd className="inv-num">{invoiceNo(inv.number)}</dd>
+            <dt>Nº</dt><dd className="fac-num">{invoiceNo(inv.number)}</dd>
             <dt>Nº de Control</dt>
-            <dd className={pendingControl ? 'inv-pending' : 'inv-num'}>{pendingControl ? 'Pendiente' : inv.control_number}</dd>
+            <dd className={pendingControl ? 'fac-pending' : 'fac-num'}>{pendingControl ? 'Pendiente' : inv.control_number}</dd>
             <dt>Fecha</dt><dd>{dateVE(inv.issued_at)}</dd>
             <dt>Hora</dt><dd>{timeVE(inv.issued_at)}</dd>
           </dl>
         </div>
       </header>
 
-      <section className="inv-party">
+      <section className="fac-party">
         <div><span>Nombre o razón social</span><strong>{inv.customer?.name}</strong></div>
         <div><span>RIF / C.I.</span><strong>{inv.customer?.document}</strong></div>
         {inv.customer?.address && <div className="wide"><span>Domicilio fiscal</span><strong>{inv.customer.address}</strong></div>}
@@ -51,7 +51,7 @@ export default function InvoiceDoc({ inv, logoUrl, related }) {
       </section>
 
       {isNote && (
-        <section className="inv-affects">
+        <section className="fac-affects">
           Afecta a la factura Nº <b>{related ? invoiceNo(related.number) : '—'}</b>
           {related?.control_number ? <> · control <b>{related.control_number}</b></> : null}
           {related ? <> del {dateVE(related.issued_at)}</> : null}
@@ -59,8 +59,8 @@ export default function InvoiceDoc({ inv, logoUrl, related }) {
         </section>
       )}
 
-      <div className="inv-lines" role="table" aria-label="Detalle">
-        <div className="inv-row inv-row-head" role="row">
+      <div className="fac-lines" role="table" aria-label="Detalle">
+        <div className="fac-row fac-row-head" role="row">
           <span role="columnheader">Código</span>
           <span role="columnheader">Descripción</span>
           <span role="columnheader" className="r">Cant.</span>
@@ -68,18 +68,18 @@ export default function InvoiceDoc({ inv, logoUrl, related }) {
           <span role="columnheader" className="r">Monto Bs</span>
         </div>
         {lines.map((l, i) => (
-          <div className="inv-row" role="row" key={i}>
-            <span role="cell" className="inv-code">{l.code || '—'}</span>
-            <span role="cell" className="inv-desc">{l.description}</span>
-            <span role="cell" className="r inv-qty">{qty(l.quantity)} {l.unit && l.unit !== 'und' ? l.unit : ''}</span>
-            <span role="cell" className="r inv-unit">{money(l.unit_price_ves)}</span>
-            <span role="cell" className="r inv-amt">{money(l.amount_ves)} <em>({l.tax_code})</em></span>
+          <div className="fac-row" role="row" key={i}>
+            <span role="cell" className="fac-code">{l.code || '—'}</span>
+            <span role="cell" className="fac-desc">{l.description}</span>
+            <span role="cell" className="r fac-qty">{qty(l.quantity)} {l.unit && l.unit !== 'und' ? l.unit : ''}</span>
+            <span role="cell" className="r fac-unit">{money(l.unit_price_ves)}</span>
+            <span role="cell" className="r fac-amt">{money(l.amount_ves)} <em>({l.tax_code})</em></span>
           </div>
         ))}
       </div>
 
-      <section className="inv-bottom">
-        <div className="inv-notes">
+      <section className="fac-bottom">
+        <div className="fac-notes">
           <p><b>(G)</b> Alícuota general 16 % · <b>(R)</b> reducida 8 % · <b>(E)</b> exento.</p>
           <p>
             Equivalente: <b>{usd(inv.total_usd)}</b> a la tasa {inv.rate_source?.includes('bcv') || !inv.rate_source ? 'BCV' : 'aplicada'} de {money(inv.rate)} Bs/$ del {dateVE(inv.issued_at)}.
@@ -88,18 +88,18 @@ export default function InvoiceDoc({ inv, logoUrl, related }) {
             <p>Forma de pago: {inv.payments.map((p) => `${p.method} (${p.currency === 'USD' ? usd(p.amount) : bs(p.amount)})`).join(' · ')}.</p>
           )}
         </div>
-        <dl className="inv-totals">
+        <dl className="fac-totals">
           <dt>Subtotal</dt><dd>{money(subtotal)}</dd>
           {disc > 0.004 && <><dt>Descuento</dt><dd>−{money(disc)}</dd></>}
           {Number(inv.exempt_ves) > 0 && <><dt>Exento (E)</dt><dd>{money(inv.exempt_ves)}</dd></>}
           {Number(inv.base_g_ves) > 0 && <><dt>Base imponible (G) 16 %</dt><dd>{money(inv.base_g_ves)}</dd><dt>IVA 16 %</dt><dd>{money(inv.iva_g_ves)}</dd></>}
           {Number(inv.base_r_ves) > 0 && <><dt>Base imponible (R) 8 %</dt><dd>{money(inv.base_r_ves)}</dd><dt>IVA 8 %</dt><dd>{money(inv.iva_r_ves)}</dd></>}
           {Number(inv.igtf_ves) > 0 && <><dt>IGTF 3 %</dt><dd>{money(inv.igtf_ves)}</dd></>}
-          <dt className="inv-grand">{isNote ? 'Total de la nota Bs' : 'Total a pagar Bs'}</dt><dd className="inv-grand">{money(inv.total_ves)}</dd>
+          <dt className="fac-grand">{isNote ? 'Total de la nota Bs' : 'Total a pagar Bs'}</dt><dd className="fac-grand">{money(inv.total_ves)}</dd>
         </dl>
       </section>
 
-      <footer className="inv-foot">
+      <footer className="fac-foot">
         {pendingControl
           ? 'Documento emitido por medios digitales. El número de control lo asigna la imprenta digital autorizada por el SENIAT; mientras esté pendiente, este documento no sustituye a la factura fiscal.'
           : `Documento emitido por medios digitales (Providencia SNAT/2024/000102). Número de control asignado por la imprenta digital autorizada${inv.provider_payload?.provider ? ` ${inv.provider_payload.provider}` : ''}.`}

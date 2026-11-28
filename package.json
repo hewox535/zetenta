@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build && vite build --config landing/vite.config.js",
-    "lint": "oxlint",
+    "lint": "oxlint && node scripts/check-css.mjs",
+    "check:css": "node scripts/check-css.mjs",
     "preview": "vite preview",
     "dev:landing": "vite --config landing/vite.config.js"
   },

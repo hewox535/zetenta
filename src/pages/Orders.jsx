@@ -984,7 +984,7 @@ export default function Orders() {
           </div>
         )}
         {invoiceError && (
-          <div className="form-error no-print inv-retry">
+          <div className="form-error no-print fac-retry">
             <span>La venta quedó registrada, pero la factura no se emitió: {invoiceError}</span>
             {invoiceCustomer && (
               <button type="button" className="btn sm" onClick={async () => {

@@ -132,7 +132,7 @@ export default function Admin() {
                       <div className="adm-main">
                         <div className="adm-title">
                           <strong>{f.businesses?.name || f.legal_name}</strong>
-                          <span className={`inv-status ${st.tone === 'ok' ? 'ok' : st.tone === 'danger' ? 'void' : 'pending'}`}>{st.label}</span>
+                          <span className={`fac-status ${st.tone === 'ok' ? 'ok' : st.tone === 'danger' ? 'void' : 'pending'}`}>{st.label}</span>
                         </div>
                         <span className="adm-meta">
                           {f.legal_name} · {f.rif} · {f.person_type === 'juridica' ? 'Jurídica' : 'Natural'}, {f.taxpayer_type}

@@ -92,3 +92,21 @@ cumple **todo** lo siguiente. Aplica también a lo que se toque de paso.
   extremos: nombres largos, cientos de productos, varias sucursales. Vite no ve cambios en
   `node_modules`: reinicia tras editar los mocks.
 - Si algo de esta lista no se pudo verificar, se dice en el PR; no se da por hecho.
+
+### 6. Regresión visual: lo de antes tiene que seguir viéndose bien
+Después de **cada** funcionalidad nueva que toque UI (componente, página, CSS, modal), se verifica
+que **todo** el panel se sigue viendo correctamente, no solo lo nuevo. El CSS de Vite es una sola hoja
+global: una clase nueva puede romper una pantalla que nadie tocó (así se rompió Inventario en
+escritorio tras PR #78: `invoices.css` reutilizó el prefijo `inv-` de inventario).
+- **Prefijo propio por módulo** en cada clase nueva (`inv-` inventario, `fac-` facturas, `fs-`
+  facturación, `fin-` finanzas, `st-` estadísticas…). Antes de crear un prefijo, búscalo en `src/`.
+  Nada de selectores genéricos sueltos (`.fm-body label.btn`, `.row`, `.card`): siempre bajo la clase
+  del módulo.
+- `npm run check:css` (corre también con `npm run lint`) debe pasar: falla si una clase se define como
+  raíz en más de un `.css`. Un ajuste intencional se anota en `ALLOWED` de `scripts/check-css.mjs`
+  con el motivo.
+- Capturas a 1440 y 390 (Chrome y WebKit) de las pantallas principales **existentes**, mirándolas a
+  ojo: Inicio, POS y su cobro, Inventario (lista, fila expandida, nuevo producto), Ventas, Caja,
+  Estadísticas, Gastos/Cuentas, Clientes y Negocio. La auditoría de desborde **no** detecta un layout
+  roto (con el inventario descuadrado daba 0): solo las capturas lo hacen.
+- Si una captura de una pantalla no tocada cambió, se explica en el PR o se corrige antes de abrirlo.
