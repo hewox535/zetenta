@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { fetchOrders, fetchStaff, cancelOrder } from '../lib/api';
-import { usd, bs, formatDate } from '../lib/calc';
+import { usd, bs, formatDate, formatTime } from '../lib/calc';
 import { useBranchFilter, BranchSelect } from '../components/BranchFilter';
 
 // Montos reales de una venta: total_usd es a precio de lista y el descuento
@@ -108,7 +108,7 @@ export default function OrdersHistory() {
                     {o.number}
                     {o.cancelled_at && <div><span className="badge out">Cancelada</span></div>}
                   </td>
-                  <td>{formatDate(o.created_at)}</td>
+                  <td className="oh-when">{formatDate(o.created_at)}<span>{formatTime(o.created_at)}</span></td>
                   {bf.show && <td className="muted" style={{ whiteSpace: 'nowrap' }}>{bf.nameOf(o.branch_id) || '—'}</td>}
                   <td>{o.customer_name || <span className="muted">—</span>}</td>
                   <td className="muted">{staffName.get(o.created_by) || <span className="muted">—</span>}</td>
@@ -141,11 +141,13 @@ export default function OrdersHistory() {
                   <span className="mono">#{o.number}</span> · {o.customer_name || 'Sin cliente'}
                   {o.cancelled_at && <span className="badge out">Cancelada</span>}
                 </span>
+                {/* Fecha y hora (de Caracas) en su propia línea: nunca se corta. */}
+                <span className="muted oh-when-m"><span>{formatDate(o.created_at)} ·</span><span>{formatTime(o.created_at)}</span></span>
                 <span className="muted">
-                  {formatDate(o.created_at)}{staffName.get(o.created_by) ? ` · ${staffName.get(o.created_by)}` : ''}
-                  {bf.show && bf.nameOf(o.branch_id) ? ` · ${bf.nameOf(o.branch_id)}` : ''}
+                  {[staffName.get(o.created_by), bf.show && bf.nameOf(o.branch_id),
+                    (o.order_payments || []).map((p) => p.method_name || p.account_name).filter(Boolean).join(', ') || '—']
+                    .filter(Boolean).join(' · ')}
                 </span>
-                <span className="muted">{(o.order_payments || []).map((p) => p.method_name || p.account_name).filter(Boolean).join(', ') || '—'}</span>
               </div>
               <div className="mcard-amount oh-amount">
                 <Amount o={o} mobile />

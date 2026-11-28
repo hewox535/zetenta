@@ -41,10 +41,36 @@ export function usd(n) {
 }
 
 // yyyy-mm-dd → dd/mm/yyyy
+// Fechas y horas siempre en la hora de Venezuela, sin importar la zona del
+// equipo. Una fecha sola ('2026-11-28', p. ej. spent_on) se muestra tal cual;
+// un instante (created_at, '…T01:15:00Z') se pasa a Caracas: una venta de las
+// 9:15 p. m. del 27 es del 27, aunque en UTC ya sea el 28.
+export const TZ_VE = 'America/Caracas';
+const isDateOnly = (v) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
+const partsVE = (v) => Object.fromEntries(
+  new Intl.DateTimeFormat('en-GB', { timeZone: TZ_VE, year: 'numeric', month: '2-digit', day: '2-digit' })
+    .formatToParts(new Date(v)).map((x) => [x.type, x.value]),
+);
+
 export function formatDate(iso) {
   if (!iso) return '';
-  const [y, m, d] = iso.slice(0, 10).split('-');
-  return `${d}/${m}/${y}`;
+  if (isDateOnly(iso)) {
+    const [y, m, d] = iso.split('-');
+    return `${d}/${m}/${y}`;
+  }
+  const p = partsVE(iso);
+  return `${p.day}/${p.month}/${p.year}`;
+}
+
+// Hora de Caracas: "2:35 p. m."
+export function formatTime(iso) {
+  if (!iso) return '';
+  return new Date(iso).toLocaleTimeString('es-VE', { timeZone: TZ_VE, hour: 'numeric', minute: '2-digit', hour12: true });
+}
+
+// ¿Este instante cae hoy en Caracas?
+export function isTodayVE(iso) {
+  return !!iso && formatDate(iso) === formatDate(new Date().toISOString());
 }
 
 export function todayISO() {
