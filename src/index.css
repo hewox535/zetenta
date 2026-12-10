@@ -409,9 +409,48 @@ input[type="date"]::-webkit-calendar-picker-indicator { opacity: .55; cursor: po
 .ret-date input { width: auto; }
 .ret-count { margin: 0 0 10px; font-size: 13px; }
 .ret-hit { font-size: 12px; color: var(--accent); font-weight: 500; margin-top: 2px; }
+
+/* Retenciones: barra de descarga en masa */
+.ret-bulk {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px 14px;
+  flex-wrap: wrap; margin-bottom: 10px; padding: 10px 14px;
+  background: var(--accent-soft); border: 1px solid var(--accent-line); border-radius: var(--radius);
+}
+.ret-bulk-count { font-size: 13.5px; font-weight: 600; color: var(--text); min-width: 0; overflow-wrap: anywhere; }
+.ret-bulk-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+/* Indicador de "generando" dentro del botón de descarga de la fila */
+.ret-spin {
+  width: 15px; height: 15px; border-radius: 50%;
+  border: 2px solid var(--border); border-top-color: var(--accent);
+  animation: ret-spin 0.7s linear infinite;
+}
+@keyframes ret-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .ret-spin { animation-duration: 2.4s; } }
+
+/* Acciones del comprobante: con "Descargar PDF" son cuatro y no caben en una
+   línea en el teléfono. Bajan de línea en vez de desbordar. */
+.ret-view-actions { flex-wrap: wrap; justify-content: flex-end; }
+
+/* El comprobante se monta fuera de la vista para medirlo y volcarlo al PDF:
+   mismo ancho que tendría al imprimir y sin el marco de la tarjeta. */
+.ret-pdf-stage {
+  position: fixed; left: -20000px; top: 0; z-index: -1;
+  pointer-events: none; background: #fff;
+}
+.ret-pdf-stage .comprobante { padding: 0; border: none; border-radius: 0; overflow: visible; }
+.ret-pdf-stage .hoja, .ret-pdf-stage table.sheet { min-width: 0; width: 100%; }
+
 @media (max-width: 640px) {
   .ret-date { flex: 1 1 calc(50% - 5px); }
   .ret-date input { width: 100%; }
+  .ret-pick { flex: 1 1 100%; }
+  .ret-bulk-actions { width: 100%; }
+  .ret-bulk-actions .btn { flex: 1 1 auto; justify-content: center; }
+  .ret-view-actions { width: 100%; }
+  .ret-view-actions .sello-toggle { flex: 1 1 100%; }
+  .ret-view-actions .btn { flex: 1 1 auto; justify-content: center; }
+  .ret-view-actions .btn.primary { flex-basis: 100%; }
 }
 .check-col { width: 36px; text-align: center; }
 .check-col input { width: auto; }
@@ -1652,6 +1691,8 @@ table.sheet td.s-firma { font-size: 12px; font-weight: 700; }
   .mcard-info-link { text-decoration: none; color: inherit; }
   .mcard-actions { flex: 0 0 auto; display: grid; grid-template-columns: repeat(2, 38px); gap: 4px; }
   .mcard-actions .icon-btn { width: 38px; height: 38px; }
+  /* Retenciones añade "descargar PDF" a editar y eliminar. */
+  .mcard-actions.ret-mcard-actions { grid-template-columns: repeat(3, 38px); }
   .mcard-amount { flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-end; gap: 1px; font-variant-numeric: tabular-nums; }
   .mcard-amount .muted { font-size: 12px; }
   .mcard-chev { flex: 0 0 auto; color: var(--text-2); font-size: 20px; line-height: 1; }
