@@ -368,7 +368,7 @@ export async function deleteVariant(id) {
 
 export async function fetchMovements(limit = 30, { productId, type, branchId } = {}) {
   let q = supabase.from('inventory_movements')
-    .select('*, products(name), product_variants(attributes)')
+    .select('*, products(name), product_variants(attributes), orders(id, number)')
     .order('created_at', { ascending: false })
     .limit(limit);
   if (productId) q = q.eq('product_id', productId);

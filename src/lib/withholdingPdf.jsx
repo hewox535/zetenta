@@ -1,6 +1,8 @@
 import { createRoot } from 'react-dom/client';
 import { flushSync } from 'react-dom';
 import WithholdingPrint from '../components/WithholdingPrint';
+import carlitoRegularUrl from '../assets/fonts/Carlito-Regular.ttf?url';
+import carlitoBoldUrl from '../assets/fonts/Carlito-Bold.ttf?url';
 
 // Descarga del comprobante de retención en PDF.
 //
@@ -9,6 +11,12 @@ import WithholdingPrint from '../components/WithholdingPrint';
 // vectores. Así el archivo sale idéntico al formato oficial que se ve en
 // pantalla y al que salía por "Imprimir", y no puede desfasarse si algún día se
 // toca WithholdingPrint o su CSS.
+
+// Carlito: mismas métricas que la Calibri del formato oficial. La incrustamos en
+// el PDF (jsPDF la reduce a los caracteres usados: +~25 KB) para que el archivo no
+// dependa de las fuentes del equipo que lo abra. Es la misma que el CSS carga para
+// la vista y la impresión, así que los tres salen idénticos.
+const FONT = 'Carlito';
 
 const MM = 72 / 25.4;   // mm → pt
 const PX = 72 / 96;     // px de CSS → pt
@@ -19,6 +27,39 @@ const MARGIN = { x: 22 * MM, y: 16 * MM };  // = padding de .comprobante al impr
 const STAGE_W = (PAGE.w - 2 * MARGIN.x) / PX;
 
 // ---------------------------------------------------------------- utilidades
+
+const toBase64 = (buf) => {
+  const bytes = new Uint8Array(buf);
+  let bin = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return btoa(bin);
+};
+
+let fontData = null;
+async function loadFont() {
+  fontData ||= Promise.all([carlitoRegularUrl, carlitoBoldUrl].map(async (url) => {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`no se pudo cargar la fuente (${res.status})`);
+    return toBase64(await res.arrayBuffer());
+  })).catch((e) => { fontData = null; throw e; });
+  return fontData;
+}
+
+// Registra Carlito en el documento. Si por lo que sea no se pudo traer, el PDF se
+// hace igual con la Helvetica del propio formato PDF: más vale un comprobante con
+// otra letra que ningún comprobante.
+async function embedFont(doc) {
+  try {
+    const [regular, bold] = await loadFont();
+    doc.addFileToVFS('Carlito-Regular.ttf', regular);
+    doc.addFont('Carlito-Regular.ttf', FONT, 'normal');
+    doc.addFileToVFS('Carlito-Bold.ttf', bold);
+    doc.addFont('Carlito-Bold.ttf', FONT, 'bold');
+    return FONT;
+  } catch {
+    return 'helvetica';
+  }
+}
 
 function parseColor(v) {
   const m = /rgba?\(([^)]+)\)/.exec(v || '');
@@ -83,7 +124,7 @@ const SIDES = [
 
 // ------------------------------------------------------------------- dibujo
 
-function drawSheet(doc, host) {
+function drawSheet(doc, host, font) {
   const sheet = host.querySelector('table.sheet');
   if (!sheet) return;
   const base = sheet.getBoundingClientRect();
@@ -138,7 +179,7 @@ function drawSheet(doc, host) {
     for (const line of lines) {
       const col = parseColor(line.cs.color) || { r: 0, g: 0, b: 0 };
       doc.setTextColor(col.r, col.g, col.b);
-      doc.setFont('helvetica', Number(line.cs.fontWeight) >= 600 ? 'bold' : 'normal');
+      doc.setFont(font, Number(line.cs.fontWeight) >= 600 ? 'bold' : 'normal');
       doc.setFontSize(parseFloat(line.cs.fontSize) * PX);
       const ta = line.cs.textAlign;
       const align = ta === 'right' || ta === 'end' ? 'right' : ta === 'center' ? 'center' : 'left';
@@ -195,6 +236,11 @@ async function withStage(business, withholding, fn) {
   const root = createRoot(host);
   try {
     flushSync(() => root.render(<WithholdingPrint business={business} withholding={withholding} />));
+    // Medir antes de que la fuente esté lista daría las cajas de línea de la
+    // fuente de reserva, que es más ancha.
+    try {
+      await Promise.all([document.fonts.load(`400 10.5px ${FONT}`), document.fonts.load(`700 10.5px ${FONT}`)]);
+    } catch { /* si falla, se mide con lo que haya */ }
     const img = host.querySelector('img.sello');
     if (img && !img.complete) await new Promise((res) => { img.onload = res; img.onerror = res; });
     return await fn(host);
@@ -220,8 +266,9 @@ export async function withholdingPdf(business, withholding) {
   const { jsPDF } = await import('jspdf');
   const doc = new jsPDF({ unit: 'pt', format: 'legal', orientation: 'landscape', compress: true });
   doc.setProperties({ title: withholdingDocTitle(withholding) });
+  const font = await embedFont(doc);
   await withStage(business, withholding, async (host) => {
-    const map = drawSheet(doc, host);
+    const map = drawSheet(doc, host, font);
     await drawSello(doc, host, map);
   });
   return doc;
