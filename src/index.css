@@ -740,9 +740,21 @@ a.icon-btn { text-decoration: none; }
    Comprobante: réplica exacta del formato oficial (Google Sheet)
    ============================================================ */
 
+/* Carlito tiene las mismas métricas que Calibri (ver src/assets/fonts/LEEME.md).
+   Al traerla nosotros, el comprobante se ve igual en cualquier equipo —los Mac no
+   traen Calibri— y la vista, la impresión y el PDF descargado coinciden. */
+@font-face {
+  font-family: Carlito; font-style: normal; font-weight: 400; font-display: swap;
+  src: url('./assets/fonts/Carlito-Regular.ttf') format('truetype');
+}
+@font-face {
+  font-family: Carlito; font-style: normal; font-weight: 700; font-display: swap;
+  src: url('./assets/fonts/Carlito-Bold.ttf') format('truetype');
+}
+
 .comprobante {
   background: #fff; padding: 24px; border: 1px solid var(--border); border-radius: var(--radius);
-  font-family: Calibri, Carlito, "Segoe UI", Arial, sans-serif; color: #000;
+  font-family: Carlito, Calibri, "Segoe UI", Arial, sans-serif; color: #000;
   -webkit-print-color-adjust: exact; print-color-adjust: exact;
   overflow-x: auto;
 }

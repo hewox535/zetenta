@@ -505,3 +505,44 @@ button.fin-kpi:hover { border-color: var(--accent-line); }
   .fin-tabs { gap: 0 11px; }
   .fin-tab { font-size: 13px; }
 }
+
+/* ============================================================
+   Historial de inventario (ih-)
+   ============================================================ */
+
+/* Encabezado cuando se está viendo un solo producto */
+.ih-product {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 10px 16px; flex-wrap: wrap; margin-bottom: 14px; padding: 14px 16px;
+}
+.ih-product-main { min-width: 0; }
+.ih-product-label {
+  display: block; font-size: 11px; font-weight: 700; letter-spacing: .12em;
+  text-transform: uppercase; color: var(--text-2);
+}
+.ih-product-name { margin: 2px 0 0; font-size: 18px; overflow-wrap: anywhere; }
+.ih-product-stock { margin: 4px 0 0; font-size: 13px; color: var(--text-2); }
+
+.ih-count { margin: 0 0 10px; font-size: 13px; }
+
+/* Nombre de producto que abre su historial: enlace, no botón con caja */
+.ih-prod {
+  border: 0; background: none; padding: 0; font: inherit; color: var(--accent);
+  cursor: pointer; text-align: left; overflow-wrap: anywhere;
+}
+.ih-prod:hover { text-decoration: underline; }
+
+/* "12 → 11" */
+.ih-step { display: inline-flex; align-items: baseline; gap: 5px; font-variant-numeric: tabular-nums; }
+.ih-step-before { color: var(--text-2); }
+.ih-step-arrow { color: var(--text-2); font-size: 12px; }
+.ih-step-after { color: var(--text); }
+.ih-m-step { font-size: 12.5px; }
+
+.ih-origin { color: var(--accent); text-decoration: none; }
+.ih-origin:hover { text-decoration: underline; }
+
+@media (max-width: 640px) {
+  .ih-product { padding: 12px 14px; }
+  .ih-product > .btn { width: 100%; justify-content: center; }
+}
