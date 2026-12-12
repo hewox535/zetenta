@@ -18,6 +18,22 @@
 // Roma lo dijo exacto: la camisa salía arrugada. Esa arruga era del empaque,
 // no de la camisa.
 
+// Lo más importante que salió de las pruebas: el modelo solo conserva lo que se
+// le nombra. A lo que no se nombra le aplica su idea de "mejor", y su idea de
+// mejor es más brillante. Una cartera de Roma con herraje gunmetal casi negro
+// salió con herraje cromado, con los dos modelos que probamos. Nombrándoselo,
+// GPT Image 2.6 lo respeta.
+//
+// Por eso `details` no es opcional de verdad: antes de generar hay que mirar la
+// foto y escribir qué es el producto (color exacto, material, acabado de los
+// metales, textura). En el Studio ese paso lo hace un modelo de visión sobre la
+// foto que ya está en product_media, y su texto entra aquí. Generar sin eso es
+// lo que produce el "se parece pero no es".
+const FINISHES =
+  'Every metal part keeps the exact tone and finish it has in the reference ' +
+  '(dark gunmetal, black chrome, antiqued brass, gold, silver, brushed or polished): ' +
+  'never brighten, polish or convert a dark metal into silver or chrome.';
+
 /** Lo que se le exige a toda imagen, sea cual sea el producto. */
 const BASE_POSITIVE = [
   'Retouch this exact product photograph into professional commercial imagery.',
@@ -25,6 +41,7 @@ const BASE_POSITIVE = [
   'Preserve without any alteration: silhouette and proportions, colour and colour variations,',
   'material and weave, surface texture, stitching, seams, hardware, buckles, zippers, chains,',
   'buttons, prints, patterns and the position of every design element.',
+  FINISHES,
   'Photographic quality: even, soft, diffuse studio lighting; neutral white balance;',
   'the whole product in sharp focus; true-to-life colour; natural contact shadow only.',
 ].join(' ');
@@ -45,6 +62,8 @@ const BASE_NEGATIVE = [
   'do not alter its shape, proportions, length or cut',
   'do not add, remove or move hardware, pockets, buttons, seams or decorations',
   'do not invent patterns, textures or embroidery that are not in the reference',
+  'do not turn dark metal into silver or chrome',
+  'do not lighten or brighten any dark material',
   'no third-party brand names, logos, monograms or trademarks',
   'no text, no watermark, no caption, no price tag',
   'no human hands, no reflection of the photographer, no phone, no camera',
@@ -67,6 +86,15 @@ export const CATEGORIES = {
       'Smooth only the collapse and sag caused by storage; keep genuine grain, crinkle leather',
       'and quilting exactly as they are in the reference.',
       'Straighten the handle and the strap so they fall naturally.',
+    ].join(' '),
+  },
+  prenda_puesta: {
+    label: 'Ropa puesta en una persona',
+    fix: [
+      'The reference shows a person wearing the garment: produce the garment alone.',
+      'Remove the person entirely — body, hands, arms, feet — along with any hanging price tag,',
+      'its lanyard, and any phone interface element or icon left on the photograph.',
+      'Lay the garment out as a clean flat front view showing its full length.',
     ].join(' '),
   },
   prenda_colgada: {
@@ -171,12 +199,18 @@ export const USES = {
  * Arma el prompt final. `extra` es lo que escribe el negocio y va al final,
  * para que pueda pedir cosas sin poder deshacer las reglas de arriba.
  */
-export function buildPrompt({ productName, category, use, extra, palette, keepMakerBrand = true }) {
+export function buildPrompt({
+  productName, category, use, details, extra, palette, keepMakerBrand = true,
+}) {
   const cat = CATEGORIES[category] ?? CATEGORIES.accesorio;
   const u = USES[use] ?? USES.catalogo;
 
   const parts = [
     BASE_POSITIVE,
+    // Lo que de verdad es este producto, leído de su foto. Va justo después de
+    // las reglas generales y antes de la escena, porque es lo que el modelo
+    // tiene que respetar por encima de cualquier idea estética suya.
+    details ? `EXACT COLOUR AND MATERIAL: ${details}` : '',
     keepMakerBrand ? KEEP_MAKER_BRAND : HIDE_MAKER_BRAND,
     cat.fix,
     u.scene,
