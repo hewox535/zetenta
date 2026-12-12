@@ -553,6 +553,30 @@ export async function fetchStaff() {
     .order('full_name'));
 }
 
+// ---------- Marketing Studio ----------
+
+// Pide una imagen. Contesta enseguida con el trabajo: la imagen llega después
+// (el proveedor avisa al webhook, que la guarda en product_media). Por eso lo
+// que devuelve es un identificador, no una foto.
+export async function generateProductImage(payload) {
+  const { data, error } = await supabase.functions.invoke('marketing-generate', { body: payload });
+  if (error) {
+    let msg = error.message;
+    try { const b = await error.context.json(); if (b?.error) msg = b.error; } catch { /* sin JSON */ }
+    throw new Error(msg);
+  }
+  if (data?.error) throw new Error(data.error);
+  return data;
+}
+
+// Las generaciones de un producto, de la más reciente a la más vieja.
+export async function fetchMarketingJobs(productId) {
+  let q = supabase.from('marketing_jobs')
+    .select('*').order('created_at', { ascending: false }).limit(50);
+  if (productId) q = q.eq('product_id', productId);
+  return unwrap(await q);
+}
+
 export async function createStaff({ username, email, password, fullName }) {
   const { data, error } = await supabase.functions.invoke('staff', {
     body: { action: 'create', username, email, password, full_name: fullName },

@@ -19,6 +19,8 @@ import Suppliers from './pages/Suppliers';
 import Customers from './pages/Customers';
 import Inventory from './pages/Inventory';
 import InventoryHistory from './pages/InventoryHistory';
+import Studio from './pages/studio/Studio';
+import StudioProduct from './pages/studio/StudioProduct';
 import Orders from './pages/Orders';
 import OrdersHistory from './pages/OrdersHistory';
 import OrderView from './pages/OrderView';
@@ -150,6 +152,8 @@ export default function App() {
             <Route path="customers" element={<RequireCapability name="customers"><Customers /></RequireCapability>} />
             <Route path="inventory" element={<RequirePermission name="inventory"><RequireCapability name="inventory"><Inventory /></RequireCapability></RequirePermission>} />
             <Route path="inventory/history" element={<RequirePermission name="inventory"><RequireCapability name="inventory"><InventoryHistory /></RequireCapability></RequirePermission>} />
+            <Route path="studio" element={<RequirePermission name="inventory"><RequireCapability name="studio"><Studio /></RequireCapability></RequirePermission>} />
+            <Route path="studio/:id" element={<RequirePermission name="inventory"><RequireCapability name="studio"><StudioProduct /></RequireCapability></RequirePermission>} />
             <Route path="orders" element={<RequireCapability name="orders"><Orders /></RequireCapability>} />
             <Route path="orders/history" element={<RequireCapability name="orders"><OrdersHistory /></RequireCapability>} />
             <Route path="orders/:id" element={<RequireCapability name="orders"><OrderView /></RequireCapability>} />
