@@ -5,6 +5,7 @@ import { usd, formatDate } from './calc';
 const MODULES = {
   orders: 'Ventas', cash: 'Caja', inventory: 'Inventario', accounts: 'Cuentas', expenses: 'Gastos',
   stats: 'Estadísticas', customers: 'Clientes', campaigns: 'Campañas', retentions: 'Retenciones',
+  studio: 'Marketing Studio',
 };
 const PERMS = {
   ...MODULES, inv_create: 'crear productos', inv_delete: 'borrar productos', inv_edit_info: 'editar datos',

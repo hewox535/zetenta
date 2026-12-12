@@ -169,7 +169,7 @@ function TermSelect({ terms, value, onChange, placeholder, disabled }) {
 export default function Inventory() {
   const navigate = useNavigate();
   const ask = useConfirm();
-  const { business, canInventory } = useAuth();
+  const { business, canInventory, capabilities } = useAuth();
   // Qué puede hacer este usuario en el inventario (el admin, todo). El
   // servidor aplica las mismas reglas; aquí solo se ocultan o bloquean controles.
   const canInfo = canInventory('inv_edit_info');
@@ -1302,6 +1302,8 @@ export default function Inventory() {
                                 {!offerMode && (
                                   <RowMenu items={[
                                     { label: 'Editar producto', onClick: () => openEdit(p), hidden: !canEdit },
+                                    { label: 'Generar fotos con el Studio', hidden: !capabilities?.studio,
+                                      onClick: () => navigate(`/studio/${p.id}`) },
                                     { label: 'Ver historial de cambios', onClick: () => navigate(`/inventory/history?vista=cambios&producto=${p.id}`) },
                                     ...(simple ? stockItems(p, dv, '') : []),
                                     { label: open ? 'Ocultar variantes' : 'Ver variantes', hidden: simple,

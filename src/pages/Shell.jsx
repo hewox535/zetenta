@@ -22,6 +22,7 @@ const Icon = {
   user: <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6" fill="none" stroke="currentColor" strokeWidth="1.6"/><path d="M4.5 20c.9-3.6 3.6-5.5 7.5-5.5s6.6 1.9 7.5 5.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"/></svg>,
   chevLeft: <svg viewBox="0 0 24 24"><path d="M11.5 6L6 12l5.5 6M18 6l-5.5 6 5.5 6" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"/></svg>,
   chevRight: <svg viewBox="0 0 24 24"><path d="M6 6l5.5 6L6 18M12.5 6L18 12l-5.5 6" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"/></svg>,
+  spark: <svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="6" height="6" rx="1.4" fill="none" stroke="currentColor" strokeWidth="1.6"/><rect x="14.5" y="3.5" width="6" height="6" rx="1.4" fill="none" stroke="currentColor" strokeWidth="1.6"/><rect x="3.5" y="14.5" width="6" height="6" rx="1.4" fill="none" stroke="currentColor" strokeWidth="1.6"/><rect x="14.5" y="14.5" width="6" height="6" rx="1.4" fill="currentColor" stroke="currentColor" strokeWidth="1.6"/></svg>,
   logout: <svg viewBox="0 0 24 24"><path d="M14 4H7a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h7" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"/><path d="M11 12h9m0 0l-3.5-3.5M20 12l-3.5 3.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/></svg>,
 };
 
@@ -130,6 +131,16 @@ export default function Shell() {
         </div>
         <BranchPicker onPicked={() => setMenuOpen(false)} />
         {canModule('cash') && <CashToggle onAction={() => setMenuOpen(false)} />}
+        {canModule('studio') && (
+          <NavLink to="/studio" onClick={() => setMenuOpen(false)} title="Marketing Studio"
+            className={({ isActive }) => `ms-switch${isActive ? ' active' : ''}${collapsed ? ' mini' : ''}`}>
+            <span className="nav-icon">{Icon.spark}</span>
+            <span className="nav-label">
+              Marketing Studio
+              <em>Fotos de tus productos</em>
+            </span>
+          </NavLink>
+        )}
         <nav className="sidebar-nav">
           {items.map((it) => (
             <NavLink key={it.to} to={it.to} onClick={() => setMenuOpen(false)} title={it.label}
