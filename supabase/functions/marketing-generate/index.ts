@@ -225,6 +225,9 @@ Deno.serve(async (req) => {
       category,
       prompt: built.prompt,
       created_by: userData.user.id,
+      // Se guarda la que manda él, no una armada a mano: su documentación
+      // avisa de que puede cambiarla.
+      status_url: typeof data.status_url === 'string' ? data.status_url : null,
       expires_at: expiresAfter ? new Date(Date.now() + expiresAfter * 1000).toISOString() : null,
     }).select('id').single();
 

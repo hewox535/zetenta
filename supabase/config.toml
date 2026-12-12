@@ -1,0 +1,17 @@
+# Configuración mínima del proyecto. Solo está aquí por marketing-webhook.
+#
+# A ese endpoint lo llama el proveedor de imágenes, no el navegador, así que no
+# trae un JWT de Supabase y con la verificación puesta recibiría 401 en cada
+# aviso. Podría desplegarse a mano con --no-verify-jwt, pero entonces el día
+# que alguien redespliegue sin acordarse de la bandera el webhook deja de
+# recibir y nadie se entera hasta que falten fotos. Escrito aquí, va con el
+# repositorio.
+#
+# Que no lleve JWT no significa que sea abierto: la función comprueba la firma
+# del proveedor y, además, no se cree lo que le llega — le pregunta a él cuál
+# es el estado real antes de guardar nada.
+
+project_id = "zetenta"
+
+[functions.marketing-webhook]
+verify_jwt = false
