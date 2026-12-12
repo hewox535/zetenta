@@ -29,3 +29,6 @@ supabase/.temp
 
 # Entregas a clientes (credenciales y material de marca): fuera de git
 entregas/
+
+# Artefacto local del CLI de Supabase
+supabase/.branches/
