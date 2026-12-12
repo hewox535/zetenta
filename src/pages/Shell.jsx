@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import Brand from '../components/Brand';
+import AppSwitcher from '../components/AppSwitcher';
 import { useConfirm } from '../components/Confirm';
 import CashToggle from '../components/CashToggle';
 import BranchPicker from '../components/BranchPicker';
@@ -104,6 +105,19 @@ export default function Shell() {
   if (isAdmin) {
     items.push({ to: '/admin', label: 'Administración', icon: Icon.shield });
   }
+  // Las apps de la plataforma. El panel siempre está; el resto aparece según
+  // lo que el negocio tenga contratado.
+  const apps = [{
+    id: 'panel', to: '/', label: 'Panel', short: 'Panel',
+    hint: 'Vender, cobrar y cuadrar', icon: Icon.cart,
+  }];
+  if (canModule('studio')) {
+    apps.push({
+      id: 'studio', to: '/studio', label: 'Marketing Studio', short: 'Studio',
+      hint: 'Fotos de tus productos', icon: Icon.spark,
+    });
+  }
+
   // Identidad en el pie: nombre del usuario y, debajo, su correo real o su
   // nombre de usuario (el correo sintético del personal sin correo no se muestra).
   const userName = profile?.full_name || (profile?.username ? `@${profile.username}` : profile?.email);
@@ -122,7 +136,7 @@ export default function Shell() {
       {menuOpen && <div className="sidebar-backdrop no-print" onClick={() => setMenuOpen(false)} />}
       <aside className={`sidebar no-print${menuOpen ? ' open' : ''}${collapsed ? ' collapsed' : ''}`}>
         <div className="sidebar-top">
-          <Brand className="sidebar-brand" />
+          <AppSwitcher apps={apps} mini={collapsed} onPick={() => setMenuOpen(false)} />
           <button type="button" className="sidebar-collapse" onClick={toggleCollapsed}
             title={collapsed ? 'Expandir menú' : 'Contraer menú'}
             aria-label={collapsed ? 'Expandir menú' : 'Contraer menú'}>
@@ -131,16 +145,6 @@ export default function Shell() {
         </div>
         <BranchPicker onPicked={() => setMenuOpen(false)} />
         {canModule('cash') && <CashToggle onAction={() => setMenuOpen(false)} />}
-        {canModule('studio') && (
-          <NavLink to="/studio" onClick={() => setMenuOpen(false)} title="Marketing Studio"
-            className={({ isActive }) => `ms-switch${isActive ? ' active' : ''}${collapsed ? ' mini' : ''}`}>
-            <span className="nav-icon">{Icon.spark}</span>
-            <span className="nav-label">
-              Marketing Studio
-              <em>Fotos de tus productos</em>
-            </span>
-          </NavLink>
-        )}
         <nav className="sidebar-nav">
           {items.map((it) => (
             <NavLink key={it.to} to={it.to} onClick={() => setMenuOpen(false)} title={it.label}
