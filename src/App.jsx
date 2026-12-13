@@ -91,12 +91,6 @@ function RequireAdmin({ children }) {
 
 // Pantallas de administración del negocio (configuración): la vendedora no
 // accede a ellas.
-function RequireBusinessAdmin({ children }) {
-  const { isBusinessAdmin } = useAuth();
-  if (!isBusinessAdmin) return <Navigate to="/" replace />;
-  return children;
-}
-
 // Módulos de administración delegables: entra el admin del negocio o una
 // vendedora con el permiso otorgado (inventory/stats/retentions/cash/accounts/expenses).
 function RequirePermission({ name, children }) {
@@ -164,7 +158,9 @@ export default function App() {
             <Route path="accounts" element={<RequirePermission name="accounts"><RequireCapability name="accounts"><Accounts /></RequireCapability></RequirePermission>} />
             <Route path="expenses" element={<RequirePermission name="expenses"><RequireCapability name="expenses"><Expenses /></RequireCapability></RequirePermission>} />
             <Route path="stats" element={<RequirePermission name="stats"><RequireCapability name="stats"><Stats /></RequireCapability></RequirePermission>} />
-            <Route path="settings" element={<RequireBusinessAdmin><Settings /></RequireBusinessAdmin>} />
+            {/* Dentro se filtra por rol: «Mi cuenta» la ve cualquiera y las
+                secciones del negocio solo quien lo administra. */}
+            <Route path="settings" element={<Settings />} />
             <Route path="account" element={<Account />} />
             <Route path="admin" element={<RequireAdmin><Admin /></RequireAdmin>} />
             <Route path="*" element={<Navigate to="/" replace />} />

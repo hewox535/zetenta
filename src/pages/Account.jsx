@@ -3,12 +3,25 @@ import { useAuth } from '../context/AuthContext';
 import { updateMyProfile, updateMyEmail, updateMyPassword } from '../lib/api';
 import PasswordInput from '../components/PasswordInput';
 
-// Configuración de la cuenta del usuario en sesión (todos los roles): nombre
-// visible, nombre de usuario, correo y contraseña. La configuración del
-// negocio vive aparte en /settings.
-export default function Account() {
+// La cuenta del usuario en sesión (todos los roles): nombre visible, nombre de
+// usuario, correo y contraseña.
+//
+// Vive dentro de Configuración, como una sección más, porque para quien la usa
+// «mis ajustes» y «los ajustes del negocio» son el mismo sitio. Se exporta
+// suelta para que Configuración la pinte, y la página completa se mantiene
+// para que los enlaces guardados a /account sigan llevando a alguna parte.
+export function AccountSection() {
   const { profile, refreshProfile } = useAuth();
+  return (
+    <div className="vform">
+      <ProfileSection profile={profile} refreshProfile={refreshProfile} />
+      <EmailSection profile={profile} refreshProfile={refreshProfile} />
+      <PasswordSection />
+    </div>
+  );
+}
 
+export default function Account() {
   return (
     <div className="page">
       <header className="page-head">
@@ -17,11 +30,7 @@ export default function Account() {
           <p className="page-sub">Tu perfil y credenciales de acceso.</p>
         </div>
       </header>
-      <div className="vform">
-        <ProfileSection profile={profile} refreshProfile={refreshProfile} />
-        <EmailSection profile={profile} refreshProfile={refreshProfile} />
-        <PasswordSection />
-      </div>
+      <AccountSection />
     </div>
   );
 }
