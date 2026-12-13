@@ -53,12 +53,12 @@ export default function Studio() {
   }, [products, filtro]);
 
   return (
-    <div className="ms">
-      <header className="ms-head">
-        <div className="ms-head-main">
+    <div className="page">
+      <header className="page-head">
+        <div>
           <p className="ms-eyebrow"><span className="ms-dot" aria-hidden="true" />Marketing Studio</p>
-          <h1 className="ms-title">Tus productos, listos para vender.</h1>
-          <p className="ms-sub">
+          <h1>Tus productos, listos para vender.</h1>
+          <p className="page-sub">
             Toma la foto que ya tienes y la deja como foto de catálogo. El producto no cambia;
             cambia la foto.
           </p>
@@ -81,14 +81,14 @@ export default function Studio() {
       )}
 
       {products === null ? null : lista.length === 0 ? (
-        <div className="ms-empty">
+        <div className="ms-stage"><div className="ms-empty">
           <h3>{cuenta.todos === 0 ? 'Todavía no hay productos' : 'Nada con ese filtro'}</h3>
           <p>{cuenta.todos === 0
             ? 'Carga tus productos en Inventario y vuelve: aquí aparecen todos, con su foto.'
             : 'Prueba con otro filtro para ver el resto del catálogo.'}</p>
-        </div>
+        </div></div>
       ) : (
-        <div className="ms-grid">
+        <div className="ms-stage"><div className="ms-grid">
           {lista.map((p) => {
             const src = portada(p);
             const gen = (p.product_media || []).filter((m) => m.source === 'generated').length;
@@ -113,7 +113,7 @@ export default function Studio() {
               </button>
             );
           })}
-        </div>
+        </div></div>
       )}
     </div>
   );

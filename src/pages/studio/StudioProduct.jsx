@@ -78,93 +78,109 @@ export default function StudioProduct() {
 
   if (!product) {
     return (
-      <div className="ms">
-        <button type="button" className="ms-back" onClick={() => nav('/studio')}>← Volver al Studio</button>
-        {error && <div className="ms-empty"><h3>No se pudo abrir</h3><p>{error}</p></div>}
+      <div className="page">
+        <header className="page-head"><div><h1>Marketing Studio</h1></div>
+          <div className="page-actions">
+            <button type="button" className="btn ghost" onClick={() => nav('/studio')}>Volver al Studio</button>
+          </div>
+        </header>
+        {error && <div className="form-error">{error}</div>}
       </div>
     );
   }
 
   return (
-    <div className="ms">
-      <button type="button" className="ms-back" onClick={() => nav('/studio')}>← Volver al Studio</button>
-
-      <header className="ms-head">
-        <div className="ms-head-main">
+    <div className="page">
+      <header className="page-head">
+        <div>
           <p className="ms-eyebrow"><span className="ms-dot" aria-hidden="true" />Marketing Studio</p>
-          <h1 className="ms-title">{product.name}</h1>
-          <p className="ms-sub">
+          <h1>{product.name}</h1>
+          <p className="page-sub">
             {originales.length
               ? 'Se parte de tu foto, así que el producto que llega es el que el cliente recibe.'
               : 'Este producto no tiene foto. Cárgale una en Inventario: sin foto, lo que salga no será tu producto.'}
           </p>
         </div>
+        <div className="page-actions">
+          <button type="button" className="btn ghost" onClick={() => nav('/studio')}>Volver al Studio</button>
+        </div>
       </header>
 
-      {!generadas.length && !enCurso.length ? (
-        <div className="ms-empty">
-          <h3>Aquí van a aparecer</h3>
-          <p>Cada imagen se guarda junto a tus fotos del producto. Tu foto original no se toca:
-            queda al lado y sigue siendo la principal hasta que tú decidas.</p>
-        </div>
-      ) : (
-        <div className="ms-gal">
-          {enCurso.map((j) => (
-            <div className="ms-wip" key={j.id}>
-              <span className="ms-dot" aria-hidden="true" style={{ margin: '0 auto' }} />
-              {USES[j.purpose]?.label || 'Preparándola'}…
-            </div>
-          ))}
-          {generadas.map((m) => (
-            <div className="ms-tile" key={m.id}>
-              <Foto src={mediaUrl(m)} alt={`Imagen generada de ${product.name}`} />
-            </div>
-          ))}
-        </div>
-      )}
-
-      {/* ---- El compositor ---- */}
-      <div className="ms-dock">
-        <div className="ms-dock-top">
-          {originales.length > 1 ? (
-            originales.slice(0, 3).map((m) => (
-              <button type="button" key={m.id} className="ms-from"
-                aria-pressed={origen?.id === m.id} aria-label="Partir de esta foto"
-                onClick={() => setSourceId(m.id)}>
-                <img src={mediaUrl(m)} alt="" />
-              </button>
-            ))
-          ) : origen ? (
-            <span className="ms-from" aria-hidden="true"><img src={mediaUrl(origen)} alt="" /></span>
-          ) : null}
-          <textarea value={texto} onChange={(e) => setTexto(e.target.value)}
-            aria-label="Cómo es el producto de verdad"
-            placeholder="Cómo es de verdad: color exacto, material, acabado de los herrajes, el largo." />
-        </div>
-
-        <div className="ms-dock-bar">
-          <span className="ms-sel">
-            <select value={purpose} onChange={(e) => setPurpose(e.target.value)} aria-label="Para qué es">
-              {Object.entries(USES).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
-            </select>
-          </span>
-          <span className="ms-sel">
-            <select value={category} onChange={(e) => setCategory(e.target.value)} aria-label="Tipo de producto">
-              {Object.entries(CATEGORIES).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
-            </select>
-          </span>
-          <button type="button" className="ms-go" onClick={generar}
-            disabled={enviando || !originales.length}>
-            {enviando ? 'Enviando…' : 'Generar'}<span>1 foto</span>
-          </button>
-        </div>
-
-        {error ? <p className="ms-dock-err">{error}</p> : (
-          <p className="ms-dock-note">
-            Lo que escribas evita que te cambie el color o el acabado: lo que no se nombra, lo reinventa.
-            {fallidos.length > 0 && ` · ${fallidos.length} intento${fallidos.length === 1 ? '' : 's'} sin éxito, no se descuenta.`}
+      <div className="ms-work">
+        <section className="ms-stage">
+          <p className="ms-gal-head">
+            {generadas.length || enCurso.length
+              ? <>Imágenes generadas <span>· {generadas.length}</span></>
+              : <>Aquí van a aparecer</>}
           </p>
-        )}
+          {!generadas.length && !enCurso.length ? (
+            <div className="ms-empty">
+              <h3>Todavía no has generado ninguna</h3>
+              <p>Cada imagen se guarda junto a tus fotos del producto. Tu foto original no se
+                toca: queda al lado y sigue siendo la principal hasta que tú decidas.</p>
+            </div>
+          ) : (
+            <div className="ms-gal">
+              {enCurso.map((j) => (
+                <div className="ms-wip" key={j.id}>{USES[j.purpose]?.label || 'Preparándola'}…</div>
+              ))}
+              {generadas.map((m) => (
+                <div className="ms-tile" key={m.id}>
+                  <Foto src={mediaUrl(m)} alt={`Imagen generada de ${product.name}`} />
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+
+        <section className="ms-maker">
+          <h2>Generar una imagen</h2>
+          <p className="ms-maker-sub">Cuesta una foto de tu cuota. Tarda alrededor de un minuto.</p>
+
+          {originales.length > 1 && (
+            <div className="ms-field">
+              <span>De cuál parte</span>
+              <div className="ms-from-row">
+                {originales.map((m) => (
+                  <button type="button" key={m.id} className="ms-from"
+                    aria-pressed={origen?.id === m.id} aria-label="Partir de esta foto"
+                    onClick={() => setSourceId(m.id)}>
+                    <img src={mediaUrl(m)} alt="" loading="lazy" />
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          <label className="ms-field">
+            <span>Cómo es de verdad <em>· lo importante</em></span>
+            <textarea value={texto} onChange={(e) => setTexto(e.target.value)}
+              placeholder="Color exacto, material, acabado de los herrajes, el largo. Ej: negro profundo, tejido acanalado, herraje gunmetal oscuro, largo a la rodilla." />
+          </label>
+
+          <div className="ms-opts">
+            <span className="ms-sel">
+              <select value={purpose} onChange={(e) => setPurpose(e.target.value)} aria-label="Para qué es">
+                {Object.entries(USES).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
+              </select>
+            </span>
+            <span className="ms-sel">
+              <select value={category} onChange={(e) => setCategory(e.target.value)} aria-label="Tipo de producto">
+                {Object.entries(CATEGORIES).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
+              </select>
+            </span>
+          </div>
+
+          {error && <div className="form-error">{error}</div>}
+
+          <button type="button" className="ms-go" onClick={generar} disabled={enviando || !originales.length}>
+            {enviando ? 'Enviando…' : 'Generar imagen'}<span>1 foto</span>
+          </button>
+          <p className="ms-note">
+            Lo que escribas evita que te cambie el color o el acabado: lo que no se nombra, lo reinventa.
+            {fallidos.length > 0 && ` · ${fallidos.length} intento${fallidos.length === 1 ? '' : 's'} sin éxito, no se descuenta de tu cuota.`}
+          </p>
+        </section>
       </div>
     </div>
   );

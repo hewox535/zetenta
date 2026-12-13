@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import Brand from '../components/Brand';
-import AppSwitcher from '../components/AppSwitcher';
 import { useConfirm } from '../components/Confirm';
 import CashToggle from '../components/CashToggle';
 import BranchPicker from '../components/BranchPicker';
@@ -12,7 +11,7 @@ const Icon = {
   doc: <svg viewBox="0 0 24 24"><path d="M7 3h7l5 5v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round"/><path d="M13.5 3.5V9H19" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round"/></svg>,
   people: <svg viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.2" fill="none" stroke="currentColor" strokeWidth="1.6"/><path d="M3.5 19c.7-3 2.9-4.5 5.5-4.5s4.8 1.5 5.5 4.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"/><circle cx="16.5" cy="9.5" r="2.4" fill="none" stroke="currentColor" strokeWidth="1.6"/><path d="M16 14.6c2.3.2 4 1.6 4.5 4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"/></svg>,
   box: <svg viewBox="0 0 24 24"><path d="M4 8l8-4 8 4v8l-8 4-8-4V8z" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round"/><path d="M4 8l8 4 8-4M12 12v8" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round"/></svg>,
-  gear: <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" strokeWidth="1.6"/><path d="M12 2.8l1.2 2.6 2.8-.5 1 2.7 2.7 1-.5 2.8 2.6 1.2-2.6 1.2.5 2.8-2.7 1-1 2.7-2.8-.5L12 21.2l-1.2-2.6-2.8.5-1-2.7-2.7-1 .5-2.8L2.2 12l2.6-1.2-.5-2.8 2.7-1 1-2.7 2.8.5L12 2.8z" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round"/></svg>,
+  sliders: <svg viewBox="0 0 24 24"><path d="M5 20V14M5 10V4M12 20v-9M12 7V4M19 20v-5M19 11V4" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"/><circle cx="5" cy="12" r="2.1" fill="none" stroke="currentColor" strokeWidth="1.7"/><circle cx="12" cy="9" r="2.1" fill="none" stroke="currentColor" strokeWidth="1.7"/><circle cx="19" cy="13" r="2.1" fill="none" stroke="currentColor" strokeWidth="1.7"/></svg>,
   shield: <svg viewBox="0 0 24 24"><path d="M12 3l7 2.5v5.2c0 4.6-3 8.4-7 10.3-4-1.9-7-5.7-7-10.3V5.5L12 3z" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round"/><path d="M9 12l2.2 2.2L15.5 10" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/></svg>,
   cart: <svg viewBox="0 0 24 24"><path d="M4 5h2l1.6 10.4a1 1 0 0 0 1 .85h8.2a1 1 0 0 0 1-.8L20 8H7" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/><circle cx="9.5" cy="19.5" r="1.4" fill="currentColor"/><circle cx="17" cy="19.5" r="1.4" fill="currentColor"/></svg>,
   cash: <svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2" fill="none" stroke="currentColor" strokeWidth="1.6"/><circle cx="12" cy="12" r="2.6" fill="none" stroke="currentColor" strokeWidth="1.6"/><path d="M6.5 9.5h.01M17.5 14.5h.01" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/></svg>,
@@ -99,25 +98,18 @@ export default function Shell() {
     items.push({ to: '/retentions', label: 'Retenciones', icon: Icon.doc });
     items.push({ to: '/suppliers', label: 'Proveedores', icon: Icon.people });
   }
-  if (isBusinessAdmin && business) {
-    items.push({ to: '/settings', label: 'Negocio', icon: Icon.gear });
+  if (canModule('studio')) {
+    items.push({ to: '/studio', label: 'Marketing Studio', icon: Icon.spark });
+  }
+  // Configuración la ve todo el mundo: dentro está «Mi cuenta», que es lo
+  // único que un vendedor puede tocar, y las secciones del negocio solo se
+  // listan para quien lo administra.
+  if (business) {
+    items.push({ to: '/settings', label: 'Configuración', icon: Icon.sliders });
   }
   if (isAdmin) {
     items.push({ to: '/admin', label: 'Administración', icon: Icon.shield });
   }
-  // Las apps de la plataforma. El panel siempre está; el resto aparece según
-  // lo que el negocio tenga contratado.
-  const apps = [{
-    id: 'panel', to: '/', label: 'Panel', short: 'Panel',
-    hint: 'Vender, cobrar y cuadrar', icon: Icon.cart,
-  }];
-  if (canModule('studio')) {
-    apps.push({
-      id: 'studio', to: '/studio', label: 'Marketing Studio', short: 'Studio',
-      hint: 'Fotos de tus productos', icon: Icon.spark,
-    });
-  }
-
   // Identidad en el pie: nombre del usuario y, debajo, su correo real o su
   // nombre de usuario (el correo sintético del personal sin correo no se muestra).
   const userName = profile?.full_name || (profile?.username ? `@${profile.username}` : profile?.email);
@@ -136,7 +128,7 @@ export default function Shell() {
       {menuOpen && <div className="sidebar-backdrop no-print" onClick={() => setMenuOpen(false)} />}
       <aside className={`sidebar no-print${menuOpen ? ' open' : ''}${collapsed ? ' collapsed' : ''}`}>
         <div className="sidebar-top">
-          <AppSwitcher apps={apps} mini={collapsed} onPick={() => setMenuOpen(false)} />
+          <Brand className="sidebar-brand" />
           <button type="button" className="sidebar-collapse" onClick={toggleCollapsed}
             title={collapsed ? 'Expandir menú' : 'Contraer menú'}
             aria-label={collapsed ? 'Expandir menú' : 'Contraer menú'}>
@@ -163,10 +155,6 @@ export default function Shell() {
               <div className="sidebar-user-name">{userName}</div>
               <div className="sidebar-user-biz">{userIdent}</div>
             </div>
-            <NavLink to="/account" className="sidebar-gear" title="Configuración de la cuenta"
-              aria-label="Configuración de la cuenta" onClick={() => setMenuOpen(false)}>
-              {Icon.gear}
-            </NavLink>
           </div>
           <button className="btn ghost sm sidebar-logout" onClick={onSignOut} title="Cerrar sesión">
             <span className="logout-icon">{Icon.logout}</span>

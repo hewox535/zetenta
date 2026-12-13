@@ -23,6 +23,7 @@ import { money } from '../lib/calc';
 import { useConfirm } from '../components/Confirm';
 import ChangeLog from '../components/ChangeLog';
 import FiscalSetup from '../components/FiscalSetup';
+import { AccountSection } from './Account';
 import SessionsSection from '../components/SessionsSection';
 import DiscountsManager from '../components/DiscountsManager';
 
@@ -46,11 +47,11 @@ function useNarrow(query = '(max-width: 900px)') {
 }
 
 export default function Settings() {
-  const { business, capabilities, refreshBusiness, profile } = useAuth();
+  const { business, capabilities, refreshBusiness, profile, isBusinessAdmin } = useAuth();
   // ?seccion=facturacion abre esa sección directo (enlaces desde Facturas).
   const [params] = useSearchParams();
   const fromUrl = { facturacion: 'invoicing', actividad: 'activity' }[params.get('seccion')];
-  const [section, setSection] = useState(fromUrl || 'fiscal');
+  const [section, setSection] = useState(fromUrl || (isBusinessAdmin ? 'fiscal' : 'account'));
   // En el teléfono: primero la lista de secciones; al tocar una, se abre.
   const narrow = useNarrow();
   const [mobileOpen, setMobileOpen] = useState(!!fromUrl);
@@ -61,6 +62,12 @@ export default function Settings() {
   }
 
   const tabs = [
+    // Primero porque es lo único de esta pantalla que puede tocar cualquiera:
+    // un vendedor entra aquí a cambiar su clave y no debería tener que pasar
+    // por ocho secciones del negocio que ni puede abrir.
+    { key: 'account', label: 'Mi cuenta', desc: 'Tu nombre, tu correo y tu contraseña',
+      icon: 'M12 11.5a3.6 3.6 0 1 0 0-7.2 3.6 3.6 0 0 0 0 7.2zM4.5 20c.9-3.6 3.6-5.5 7.5-5.5s6.6 1.9 7.5 5.5' },
+    ...(isBusinessAdmin ? [
     { key: 'fiscal', label: 'Datos fiscales', desc: 'Nombre, RIF, dirección y sello', icon: 'M4 5h16v14H4zM8 9h8M8 13h5' },
     capabilities?.invoicing && { key: 'invoicing', label: 'Facturación', desc: 'Facturas digitales válidas ante el SENIAT', icon: 'M6 3h12v18l-3-1.8-3 1.8-3-1.8L6 21zM9 8h6M9 11.5h6M9 15h3.5' },
     capabilities?.retentions && { key: 'retentions', label: 'Retenciones', desc: 'Numeración de los comprobantes', icon: 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6' },
@@ -72,6 +79,7 @@ export default function Settings() {
     { key: 'sessions', label: 'Sesiones', desc: 'Dispositivos con la sesión abierta', icon: 'M4 5h16v11H4zM9 20h6M12 16v4' },
     { key: 'notifications', label: 'Notificaciones', desc: 'Avisos en este dispositivo', icon: 'M6 16V11a6 6 0 1 1 12 0v5l2 2H4zM10 21h4' },
     { key: 'activity', label: 'Actividad', desc: 'Quién cambió qué y cuándo', icon: 'M12 8v4l2.5 2.5M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17z' },
+    ] : []),
   ].filter(Boolean);
 
   const current = tabs.find((t) => t.key === section) || tabs[0];
@@ -82,8 +90,8 @@ export default function Settings() {
       <div className="page settings-page">
         <header className="page-head">
           <div>
-            <h1>Negocio</h1>
-            <p className="page-sub">Configuración de {business.name}.</p>
+            <h1>Configuración</h1>
+            <p className="page-sub">Tu cuenta y los ajustes de {business.name}.</p>
           </div>
         </header>
         <nav className="settings-list card" aria-label="Secciones de configuración">
@@ -108,15 +116,15 @@ export default function Settings() {
         <header className="page-head settings-mhead">
           <button type="button" className="settings-back" onClick={() => setMobileOpen(false)}>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
-            Negocio
+            Configuración
           </button>
           <h1>{current.label}</h1>
         </header>
       ) : (
         <header className="page-head">
           <div>
-            <h1>Negocio</h1>
-            <p className="page-sub">Configuración de {business.name}.</p>
+            <h1>Configuración</h1>
+            <p className="page-sub">Tu cuenta y los ajustes de {business.name}.</p>
           </div>
         </header>
       )}
@@ -135,6 +143,7 @@ export default function Settings() {
 
       <div className="settings-body">
 
+      {section === 'account' && <AccountSection />}
       {section === 'fiscal' && <FiscalSection business={business} refreshBusiness={refreshBusiness} />}
       {section === 'invoicing' && <FiscalSetup business={business} />}
       {section === 'retentions' && <RetentionSection business={business} refreshBusiness={refreshBusiness} />}
