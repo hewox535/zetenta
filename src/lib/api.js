@@ -553,6 +553,16 @@ export async function fetchStaff() {
     .order('full_name'));
 }
 
+// Deja esta foto como la principal del producto: la que sale en la ficha, en
+// el catálogo y en la lista. No se reordenan todas — basta con ponerla por
+// delante de la primera, y así una sola fila cambia.
+export async function setMainProductMedia(media, all) {
+  const min = Math.min(...(all || []).map((m) => m.sort_order ?? 0), 0);
+  if ((media.sort_order ?? 0) === min && (all || []).filter((m) => (m.sort_order ?? 0) === min).length === 1) return media;
+  return unwrap(await supabase.from('product_media')
+    .update({ sort_order: min - 1 }).eq('id', media.id).select().single());
+}
+
 // ---------- Marketing Studio ----------
 
 // Pide una imagen. Contesta enseguida con el trabajo: la imagen llega después
