@@ -19,8 +19,10 @@ import Suppliers from './pages/Suppliers';
 import Customers from './pages/Customers';
 import Inventory from './pages/Inventory';
 import InventoryHistory from './pages/InventoryHistory';
+import StudioShell from './pages/studio/StudioShell';
 import Studio from './pages/studio/Studio';
 import StudioProduct from './pages/studio/StudioProduct';
+import StudioGallery from './pages/studio/StudioGallery';
 import Orders from './pages/Orders';
 import OrdersHistory from './pages/OrdersHistory';
 import OrderView from './pages/OrderView';
@@ -134,6 +136,19 @@ export default function App() {
           <Route path="/register" element={<RequirePublicSignup><Register /></RequirePublicSignup>} />
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/reset-password" element={<ResetPassword />} />
+          {/* El Studio es otro panel, no una pantalla del de ventas: su propio
+              esqueleto, su propia navegación y su camino de vuelta. */}
+          <Route path="/studio" element={
+            <RequireAuth>
+              <RequirePermission name="inventory">
+                <RequireCapability name="studio"><StudioShell /></RequireCapability>
+              </RequirePermission>
+            </RequireAuth>
+          }>
+            <Route index element={<Studio />} />
+            <Route path="galeria" element={<StudioGallery />} />
+            <Route path=":id" element={<StudioProduct />} />
+          </Route>
           <Route path="/" element={<RootGate><RequireAuth><Shell /></RequireAuth></RootGate>}>
             <Route index element={<Home />} />
             {/* Entrada al panel en zetenta.app, cuya raíz es la landing */}
@@ -146,8 +161,6 @@ export default function App() {
             <Route path="customers" element={<RequireCapability name="customers"><Customers /></RequireCapability>} />
             <Route path="inventory" element={<RequirePermission name="inventory"><RequireCapability name="inventory"><Inventory /></RequireCapability></RequirePermission>} />
             <Route path="inventory/history" element={<RequirePermission name="inventory"><RequireCapability name="inventory"><InventoryHistory /></RequireCapability></RequirePermission>} />
-            <Route path="studio" element={<RequirePermission name="inventory"><RequireCapability name="studio"><Studio /></RequireCapability></RequirePermission>} />
-            <Route path="studio/:id" element={<RequirePermission name="inventory"><RequireCapability name="studio"><StudioProduct /></RequireCapability></RequirePermission>} />
             <Route path="orders" element={<RequireCapability name="orders"><Orders /></RequireCapability>} />
             <Route path="orders/history" element={<RequireCapability name="orders"><OrdersHistory /></RequireCapability>} />
             <Route path="orders/:id" element={<RequireCapability name="orders"><OrderView /></RequireCapability>} />

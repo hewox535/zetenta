@@ -3,18 +3,13 @@ import { useNavigate, useParams } from 'react-router-dom';
 import './studio.css';
 import { fetchProducts, fetchMarketingJobs, generateProductImage, mediaUrl } from '../../lib/api';
 import { CATEGORIES, USES } from '../../lib/studioPrompts';
+import { Foto } from './Foto';
 
 const PENDIENTE = new Set(['queued', 'in_progress']);
 // Mientras el proveedor trabaja no hay nada que mirar, así que se pregunta
 // cada pocos segundos. Se deja de preguntar en cuanto no queda nada
 // pendiente: un intervalo que nadie apaga es una fuga silenciosa.
 const CADA = 6000;
-
-function Foto({ src, alt }) {
-  const [listo, setListo] = useState(false);
-  return <img src={src} alt={alt} loading="lazy" className={listo ? 'visible' : ''}
-    onLoad={() => setListo(true)} />;
-}
 
 export default function StudioProduct() {
   const { id } = useParams();
@@ -78,31 +73,27 @@ export default function StudioProduct() {
 
   if (!product) {
     return (
-      <div className="page">
-        <header className="page-head"><div><h1>Marketing Studio</h1></div>
-          <div className="page-actions">
-            <button type="button" className="btn ghost" onClick={() => nav('/studio')}>Volver al Studio</button>
-          </div>
-        </header>
+      <div className="ms-canvas">
+        <header className="ms-head"><h1 className="ms-title">Fotos de producto</h1></header>
         {error && <div className="form-error">{error}</div>}
       </div>
     );
   }
 
   return (
-    <div className="page">
-      <header className="page-head">
+    <div className="ms-canvas">
+      <header className="ms-head ms-head-row">
         <div>
-          <p className="ms-eyebrow"><span className="ms-dot" aria-hidden="true" />Marketing Studio</p>
-          <h1>{product.name}</h1>
-          <p className="page-sub">
+          <p className="ms-eyebrow">
+            <span className="ms-dot" aria-hidden="true" />
+            <button type="button" className="ms-crumb" onClick={() => nav('/studio')}>Fotos de producto</button>
+          </p>
+          <h1 className="ms-title">{product.name}</h1>
+          <p className="ms-sub">
             {originales.length
               ? 'Se parte de tu foto, así que el producto que llega es el que el cliente recibe.'
               : 'Este producto no tiene foto. Cárgale una en Inventario: sin foto, lo que salga no será tu producto.'}
           </p>
-        </div>
-        <div className="page-actions">
-          <button type="button" className="btn ghost" onClick={() => nav('/studio')}>Volver al Studio</button>
         </div>
       </header>
 
