@@ -98,7 +98,10 @@ export default function Shell() {
     items.push({ to: '/retentions', label: 'Retenciones', icon: Icon.doc });
     items.push({ to: '/suppliers', label: 'Proveedores', icon: Icon.people });
   }
-  if (canModule('studio')) {
+  // El Studio escribe fotos en el inventario, así que pide el mismo permiso
+  // que el inventario. Tiene que ser la MISMA condición que la guarda de la
+  // ruta: si no, el menú ofrece una opción que al pulsarla rebota al inicio.
+  if (capabilities.studio && (isBusinessAdmin || !!permissions?.inventory)) {
     items.push({ to: '/studio', label: 'Marketing Studio', icon: Icon.spark });
   }
   // Configuración la ve todo el mundo: dentro está «Mi cuenta», que es lo
