@@ -206,70 +206,136 @@ img.ms-brand { max-height: 22px; width: auto; object-fit: contain; filter: brigh
 .ms-crumb:hover { text-decoration: underline; }
 .ms-crumb:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 3px; }
 
-/* --- Pantalla de un producto: lienzo + compositor --- */
-.ms-work { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); align-items: start; }
-@media (min-width: 1040px) { .ms-work { grid-template-columns: minmax(0, 1fr) minmax(0, 340px); } }
-
-.ms-gal { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr)); }
-@media (min-width: 700px) { .ms-gal { gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr)); } }
-.ms-gal .ms-tile { cursor: default; }
-.ms-gal .ms-tile:hover { transform: none; border-color: var(--ms-linea); }
-.ms-gal-head { margin: 0 0 12px; font-size: 13px; font-weight: 600; color: var(--ms-papel); }
-.ms-gal-head span { font-weight: 400; color: var(--ms-tenue); }
-
-/* En curso: el hueco respira con el color del negocio hasta que llega. */
-.ms-wip {
-  position: relative; aspect-ratio: 1; background: var(--ms-panel);
-  border: 1px solid var(--ms-linea); border-radius: 13px; overflow: hidden;
-  display: grid; place-content: center; padding: 12px; text-align: center;
-  color: var(--ms-tenue); font-size: 12px;
+/* --- Pantalla de un producto: el hilo y el compositor ---
+ *
+ * Dos piezas y nada más. Arriba el hilo de versiones, porque lo que uno hace
+ * todo el rato es comparar y elegir, y eso se hace mirando, no bajando. Abajo
+ * la caja, siempre a mano, porque lo otro que uno hace todo el rato es pedir
+ * un cambio más.
+ *
+ * El acabado va por quitar, no por poner: fondos planos, un solo radio, un
+ * solo tipo de borde. La única luz está donde está pasando algo — el filo de
+ * la caja cuando escribes, el contorno de la que elegiste. Una luz que no
+ * señala nada es ruido.
+ */
+.ms-canvas.con-dock {
+  /* El alto real de la caja lo pone el propio componente midiéndola; el valor
+     de reserva solo cubre el primer cuadro antes de que mida. */
+  padding-bottom: calc(var(--ms-dock-h, 190px) + 64px);
 }
+
+/* El hilo.
+ *
+ * Baja de línea, no se desliza de lado. Un carrusel esconde la mitad de las
+ * versiones justo cuando lo que uno está haciendo es compararlas, y en el
+ * teléfono obliga a arrastrar para ver si existe una cuarta. Envolviendo se
+ * ven todas de un vistazo, que es el punto. */
+.ms-hilo {
+  display: grid; gap: 14px; padding: 4px 0 10px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 132px), 1fr));
+}
+@media (min-width: 700px) { .ms-hilo { grid-template-columns: repeat(auto-fill, minmax(min(100%, 168px), 1fr)); } }
+.ms-ver { min-width: 0; }
+
+.ms-ver-img {
+  position: relative; display: block; width: 100%; aspect-ratio: 1; padding: 0;
+  border: 1px solid var(--ms-linea); border-radius: 14px; overflow: hidden;
+  background: var(--ms-panel); cursor: pointer;
+  transition: border-color .18s ease, box-shadow .18s ease;
+}
+.ms-ver-img img { width: 100%; height: 100%; object-fit: cover; display: block;
+  opacity: 0; transition: opacity .45s ease; }
+.ms-ver-img img.visible { opacity: 1; }
+.ms-ver-img:hover { border-color: rgba(255,255,255,.26); }
+/* La que alimenta la próxima generación. */
+.ms-ver-img.activa {
+  border-color: color-mix(in srgb, var(--accent) 80%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 55%, transparent);
+}
+/* La que el negocio eligió: contorno encendido, para distinguirla de las
+   descartadas sin tener que leer nada. */
+.ms-ver-img.elegida {
+  border-color: color-mix(in srgb, var(--accent) 90%, transparent);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--accent) 70%, transparent),
+    0 0 22px color-mix(in srgb, var(--accent) 42%, transparent),
+    0 0 46px color-mix(in srgb, var(--accent) 18%, transparent);
+}
+.ms-ver-img:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.ms-ver-flag {
+  position: absolute; left: 8px; bottom: 8px;
+  background: var(--accent); color: #fff; border-radius: 999px;
+  padding: 3px 9px; font-size: 10.5px; font-weight: 700; letter-spacing: .04em;
+}
+.ms-ver-tag { margin: 8px 0 0; font-size: 12.5px; font-weight: 600; color: var(--ms-papel); }
+.ms-ver-de { margin: 2px 0 0; font-size: 11.5px; color: var(--ms-tenue); }
+
+.ms-wip { position: relative; overflow: hidden; cursor: default; }
 .ms-wip::after {
   content: ""; position: absolute; inset: 0; pointer-events: none;
-  background: radial-gradient(70% 70% at 50% 50%, color-mix(in srgb, var(--accent) 38%, transparent), transparent 72%);
+  background: radial-gradient(70% 70% at 50% 50%, color-mix(in srgb, var(--accent) 40%, transparent), transparent 72%);
   animation: ms-respira 2.2s ease-in-out infinite;
 }
-@keyframes ms-respira { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
+@keyframes ms-respira { 0%, 100% { opacity: .22; } 50% { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .ms-wip::after { animation: none; opacity: .5; } }
 
-/* El compositor: una pieza del panel, no una tarjeta clara pegada encima. */
-.ms-maker {
-  background: var(--ms-panel); border: 1px solid var(--ms-linea);
-  border-radius: 16px; padding: 16px; min-width: 0;
+/* --- El compositor, abajo y fijo --- */
+.ms-dock {
+  position: fixed; z-index: 25;
+  left: max(16px, env(safe-area-inset-left, 0px));
+  right: max(16px, env(safe-area-inset-right, 0px));
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  margin: 0 auto; max-width: 860px;
 }
-@media (min-width: 1040px) { .ms-maker { position: sticky; top: calc(var(--ms-top) + 22px); } }
-.ms-maker h2 { margin: 0 0 3px; font-size: 15.5px; font-weight: 600; }
-.ms-maker-sub { margin: 0 0 14px; font-size: 12.5px; color: var(--ms-tenue); line-height: 1.5; }
+@media (min-width: 901px) { .ms-dock { left: calc(var(--ms-ancho) + 24px); right: 24px; bottom: 22px; } }
 
-.ms-field { display: block; margin-bottom: 13px; min-width: 0; color: var(--ms-papel); }
-.ms-field > span { display: block; font-size: 12.5px; font-weight: 600; margin-bottom: 7px; }
-.ms-field > span em { font-style: normal; font-weight: 400; color: var(--ms-tenue); }
-.ms-field textarea {
-  width: 100%; box-sizing: border-box; font: inherit; font-size: 14px; line-height: 1.45;
-  background: var(--ms-piso); color: var(--ms-papel);
-  border: 1px solid var(--ms-linea); border-radius: 11px;
-  padding: 11px 12px; min-height: 92px; resize: vertical;
+.ms-dock-caja {
+  position: relative; border-radius: 20px; padding: 12px;
+  background: rgba(20,20,24,.92); backdrop-filter: blur(18px) saturate(140%);
+  border: 1px solid var(--ms-linea);
+  box-shadow: 0 24px 60px rgba(0,0,0,.6);
+  display: grid; gap: 10px;
+  transition: border-color .2s ease, box-shadow .2s ease;
 }
-.ms-field textarea::placeholder { color: var(--ms-tenue); }
-
-.ms-from-row { display: flex; gap: 7px; flex-wrap: wrap; }
-.ms-from {
-  width: 48px; height: 48px; flex: none; padding: 0; overflow: hidden; cursor: pointer;
-  border: 2px solid transparent; border-radius: 11px; background: var(--ms-piso);
-  box-shadow: 0 0 0 1px var(--ms-linea);
+/* El filo de neón: se enciende cuando estás escribiendo, no antes. La luz
+   marca dónde estás actuando; encendida siempre no diría nada. */
+.ms-dock-caja:focus-within {
+  border-color: color-mix(in srgb, var(--accent) 70%, transparent);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--accent) 50%, transparent),
+    0 0 26px color-mix(in srgb, var(--accent) 34%, transparent),
+    0 24px 60px rgba(0,0,0,.6);
 }
-.ms-from img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.ms-from[aria-pressed="true"] { border-color: var(--accent); box-shadow: none; }
+.ms-dock-top { display: flex; align-items: flex-start; gap: 10px; min-width: 0; }
+.ms-dock textarea {
+  flex: 1; min-width: 0; width: 100%; box-sizing: border-box; resize: none;
+  background: none; border: 0; color: var(--ms-papel); font: inherit; font-size: 15px;
+  line-height: 1.45; padding: 9px 4px; min-height: 46px; max-height: 108px;
+}
+.ms-dock textarea::placeholder { color: var(--ms-tenue); }
+/* Sin anillo propio: el filo de neón de la caja ES el indicador de foco, y
+   tiene contraste de sobra. Dos anillos concéntricos no dicen más. */
+.ms-dock textarea:focus, .ms-dock textarea:focus-visible { outline: none; }
 
-.ms-opts { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 14px; }
+/* De qué versión parte: lo primero que uno quiere saber al pedir un cambio. */
+.ms-desde {
+  flex: none; display: inline-flex; align-items: center; gap: 8px; max-width: 46%;
+  background: rgba(255,255,255,.06); border: 1px solid var(--ms-linea);
+  border-radius: 999px; padding: 4px 12px 4px 4px; min-height: 36px;
+}
+.ms-desde img { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; flex: none; }
+.ms-desde span { font-size: 12.5px; font-weight: 600; color: var(--ms-papel);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.ms-dock-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; min-width: 0; }
 .ms-sel { position: relative; display: inline-flex; min-width: 0; }
 .ms-sel select {
   appearance: none; font: inherit; font-size: 13px; font-weight: 500;
-  background: var(--ms-piso); color: var(--ms-papel); border: 1px solid var(--ms-linea);
+  background: rgba(255,255,255,.06); color: var(--ms-papel); border: 1px solid var(--ms-linea);
   border-radius: 999px; padding: 9px 28px 9px 13px; min-height: 38px; cursor: pointer;
   max-width: 100%; text-overflow: ellipsis;
 }
-.ms-sel select:hover { background: rgba(255,255,255,.09); }
+.ms-sel select:hover { background: rgba(255,255,255,.11); }
 .ms-sel select option { background: #16161A; color: var(--ms-papel); }
 .ms-sel::after {
   content: ""; position: absolute; right: 12px; top: 50%; width: 7px; height: 7px;
@@ -277,18 +343,39 @@ img.ms-brand { max-height: 22px; width: auto; object-fit: contain; filter: brigh
   transform: translateY(-70%) rotate(45deg);
 }
 
+.ms-quedarme {
+  min-height: 38px; padding: 0 15px; border-radius: 999px; cursor: pointer;
+  background: none; color: var(--ms-papel); border: 1px solid var(--ms-linea);
+  font: inherit; font-size: 13px; font-weight: 600;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%;
+}
+.ms-quedarme:hover:not(:disabled) { background: rgba(255,255,255,.09); }
+.ms-quedarme:disabled { opacity: .5; cursor: default; }
+
 .ms-go {
-  width: 100%; box-sizing: border-box; min-height: 46px; border: 0; border-radius: 12px;
-  background: var(--accent); color: #fff; font: inherit; font-size: 15px; font-weight: 600;
-  cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+  margin-left: auto; flex: none; min-height: 40px; padding: 0 20px; border: 0; border-radius: 999px;
+  background: var(--accent); color: #fff; font: inherit; font-size: 14.5px; font-weight: 700;
+  cursor: pointer; display: inline-flex; align-items: center; gap: 9px;
 }
 .ms-go:hover:not(:disabled) { background: var(--accent-hover); }
 .ms-go:disabled { opacity: .42; cursor: default; }
-.ms-go span { font-size: 12.5px; font-weight: 600; opacity: .8; }
-.ms-note { margin: 10px 0 0; font-size: 12px; color: var(--ms-tenue); line-height: 1.5; }
+.ms-go span { font-size: 12px; font-weight: 600; opacity: .76; }
+.ms-go.trabajando { animation: ms-late 1.4s ease-in-out infinite; }
+@keyframes ms-late { 0%, 100% { opacity: 1; } 50% { opacity: .62; } }
+@media (prefers-reduced-motion: reduce) { .ms-go.trabajando { animation: none; } }
+@media (max-width: 560px) {
+  .ms-go { margin-left: 0; width: 100%; justify-content: center; }
+  .ms-quedarme { width: 100%; }
+  .ms-desde { max-width: 100%; }
+}
 
-.ms-field textarea:focus-visible, .ms-sel select:focus-visible, .ms-from:focus-visible,
-.ms-chip:focus-visible, .ms-go:focus-visible, .ms-salir:focus-visible, .ms-burger:focus-visible,
-.ms-nav:focus-visible {
+.ms-dock-note, .ms-dock-err {
+  margin: 8px 0 0; font-size: 11.5px; line-height: 1.45; padding: 0 6px;
+  color: var(--ms-tenue);
+}
+.ms-dock-err { color: #FF6961; }
+
+.ms-sel select:focus-visible, .ms-go:focus-visible, .ms-quedarme:focus-visible,
+.ms-chip:focus-visible, .ms-salir:focus-visible, .ms-burger:focus-visible, .ms-nav:focus-visible {
   outline: 2px solid var(--accent); outline-offset: 2px;
 }
