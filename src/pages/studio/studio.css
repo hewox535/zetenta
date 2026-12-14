@@ -1,81 +1,179 @@
-/* Marketing Studio · prefijo ms-
+/* Marketing Studio · prefijo st- (el esqueleto) y ms- (el contenido)
  *
- * La página es del mismo color que el resto del panel: mismo encabezado,
- * mismos filtros, mismo ancho. Es un módulo más y se entra desde el menú como
- * a cualquier otro, sin puertas raras.
+ * Panel propio, no una pantalla del panel de ventas. Son dos trabajos con dos
+ * cabezas distintas: allá se cuentan unidades y se cuadra la caja, aquí se
+ * miran fotos. Y cuando entren los videos, un menú compartido se vuelve
+ * inmanejable.
  *
- * Lo que sí cambia son las SECCIONES donde viven las fotos: ahí el fondo se
- * va a oscuro. No es un capricho de estilo — casi toda la ropa que venden
- * estos negocios es oscura, y sobre blanco se pierde. Sobre un fondo oscuro
- * el producto se recorta y el color se lee. Es la razón por la que un estudio
- * de fotografía tiene paredes negras.
+ * El color sale del sistema igual que en todas partes: --accent es la marca
+ * del negocio. Lo oscuro no es decoración — casi toda la ropa que venden
+ * estos negocios es oscura y sobre blanco se pierde. Es la razón por la que
+ * un estudio de fotografía tiene paredes negras.
  */
 
-/* --- Encabezado: el de siempre, con una firma mínima --- */
+.ms-shell {
+  --ms-fondo: #09090B;
+  --ms-rail:  #0E0E11;
+  --ms-panel: #141418;
+  --ms-piso:  #1B1B21;
+  --ms-papel: #FAFAFA;
+  --ms-tenue: #8B8B96;
+  --ms-linea: rgba(255,255,255,.08);
+  --ms-top:   56px;
+  --ms-ancho: 232px;
+
+  min-height: 100dvh; background: var(--ms-fondo); color: var(--ms-papel);
+  display: grid; grid-template-columns: var(--ms-ancho) minmax(0, 1fr);
+  grid-template-rows: var(--ms-top) minmax(0, 1fr);
+  grid-template-areas: "top top" "rail main";
+}
+@media (max-width: 900px) { .ms-shell { grid-template-columns: minmax(0, 1fr); grid-template-areas: "top" "main"; } }
+
+/* --- Barra superior --- */
+.ms-top {
+  grid-area: top; position: sticky; top: 0; z-index: 30;
+  display: flex; align-items: center; gap: 12px;
+  padding: 0 16px 0 max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  background: rgba(9,9,11,.86); backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--ms-linea);
+}
+.ms-id { display: flex; align-items: center; gap: 11px; min-width: 0; flex: 1; }
+.ms-brand { font-size: 16px; font-weight: 700; letter-spacing: -.02em; color: var(--ms-papel);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+img.ms-brand { max-height: 22px; width: auto; object-fit: contain; filter: brightness(0) invert(1); }
+.ms-sep { width: 1px; height: 18px; background: var(--ms-linea); flex: none; }
+.ms-app { font-size: 13.5px; font-weight: 500; color: var(--ms-tenue); white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 560px) { .ms-sep, .ms-app { display: none; } }
+
+/* La salida, siempre a la vista: de aquí nunca se queda uno encerrado. */
+.ms-salir {
+  flex: none; display: inline-flex; align-items: center; gap: 7px; min-height: 36px;
+  padding: 0 14px 0 11px; border: 1px solid var(--ms-linea); border-radius: 999px;
+  background: rgba(255,255,255,.05); color: var(--ms-papel);
+  font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer;
+}
+.ms-salir:hover { background: rgba(255,255,255,.11); }
+.ms-salir svg { width: 16px; height: 16px; }
+@media (max-width: 440px) { .ms-salir span { display: none; } .ms-salir { padding: 0 10px; } }
+
+.ms-burger {
+  display: none; flex: none; width: 36px; height: 36px; border: 0; border-radius: 9px;
+  background: none; color: var(--ms-papel); cursor: pointer; place-items: center;
+}
+.ms-burger svg { width: 20px; height: 20px; }
+@media (max-width: 900px) { .ms-burger { display: grid; } }
+
+/* --- Rail propio --- */
+.ms-rail {
+  grid-area: rail; background: var(--ms-rail); border-right: 1px solid var(--ms-linea);
+  padding: 16px 10px; display: flex; flex-direction: column; gap: 20px;
+  overflow-y: auto;
+}
+.ms-group { display: grid; gap: 2px; }
+.ms-group-t {
+  margin: 0 0 6px; padding: 0 10px;
+  font-size: 10.5px; font-weight: 700; letter-spacing: .13em; text-transform: uppercase;
+  color: var(--ms-tenue);
+}
+.ms-nav {
+  display: flex; align-items: center; gap: 10px; min-height: 42px; padding: 0 10px;
+  border-radius: 10px; text-decoration: none; color: var(--ms-papel);
+  font-size: 14px; font-weight: 500; min-width: 0;
+}
+.ms-nav:hover { background: rgba(255,255,255,.06); }
+.ms-nav.on { background: color-mix(in srgb, var(--accent) 24%, transparent); }
+.ms-nav.on .ms-ico { color: #fff; }
+.ms-ico { flex: none; width: 19px; height: 19px; color: var(--ms-tenue); }
+.ms-ico svg { width: 100%; height: 100%; display: block; }
+.ms-nav.pronto { color: var(--ms-tenue); cursor: default; }
+.ms-nav.pronto em {
+  margin-left: auto; font-style: normal; font-size: 10.5px; font-weight: 700;
+  letter-spacing: .06em; text-transform: uppercase; color: var(--ms-tenue);
+  border: 1px solid var(--ms-linea); border-radius: 999px; padding: 2px 7px;
+}
+.ms-rail-foot { margin-top: auto; padding: 12px 10px 0; border-top: 1px solid var(--ms-linea); }
+.ms-who { margin: 0; font-size: 12.5px; color: var(--ms-tenue);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.ms-velo { display: none; }
+@media (max-width: 900px) {
+  .ms-rail {
+    position: fixed; z-index: 40; top: 0; bottom: 0; left: 0; width: min(272px, 84vw);
+    transform: translateX(-100%); transition: transform .22s ease;
+    padding-top: calc(16px + env(safe-area-inset-top, 0px));
+  }
+  .ms-shell.abierto .ms-rail { transform: none; }
+  .ms-shell.abierto .ms-velo { display: block; position: fixed; inset: 0; z-index: 35; background: rgba(0,0,0,.55); }
+  @media (prefers-reduced-motion: reduce) { .ms-rail { transition: none; } }
+}
+
+/* --- Área de trabajo --- */
+.ms-main {
+  grid-area: main; min-width: 0;
+  padding: 26px max(24px, env(safe-area-inset-right, 0px)) 80px max(24px, env(safe-area-inset-left, 0px));
+}
+@media (max-width: 900px) { .ms-main { padding: 18px 16px calc(70px + env(safe-area-inset-bottom, 0px)); } }
+.ms-canvas { max-width: 1320px; margin: 0 auto; }
+
+/* --- Encabezado de pantalla --- */
+.ms-head { margin-bottom: 20px; }
 .ms-eyebrow {
   display: flex; align-items: center; gap: 7px; margin: 0 0 6px;
-  font-size: 11.5px; font-weight: 700; letter-spacing: .13em; text-transform: uppercase;
+  font-size: 11px; font-weight: 700; letter-spacing: .13em; text-transform: uppercase;
   color: var(--accent);
 }
 .ms-dot { width: 6px; height: 6px; border-radius: 2px; background: var(--accent); flex: none; }
+.ms-title { margin: 0; font-size: clamp(24px, 3vw, 32px); line-height: 1.1;
+  font-weight: 700; letter-spacing: -.028em; text-wrap: balance; }
+.ms-sub { margin: 8px 0 0; color: var(--ms-tenue); font-size: 14.5px; line-height: 1.55; max-width: 60ch; }
+.ms-head-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 20px; }
+.ms-head-row > div { flex: 1 1 280px; min-width: 0; }
 
 /* --- Filtros --- */
-.ms-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.ms-filters { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 16px; }
 .ms-chip {
-  border: 1px solid var(--border); background: var(--surface); color: var(--text);
-  border-radius: 999px; padding: 9px 15px; font: inherit; font-size: 14px; font-weight: 500;
-  cursor: pointer; min-height: 40px; display: inline-flex; align-items: center; gap: 7px;
+  border: 1px solid var(--ms-linea); background: rgba(255,255,255,.04); color: var(--ms-papel);
+  border-radius: 999px; padding: 8px 14px; font: inherit; font-size: 13.5px; font-weight: 500;
+  cursor: pointer; min-height: 38px; display: inline-flex; align-items: center; gap: 7px;
 }
-.ms-chip:hover { border-color: var(--border-strong, #c9c9d2); }
+.ms-chip:hover { background: rgba(255,255,255,.09); }
 .ms-chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
-.ms-chip b { font-variant-numeric: tabular-nums; opacity: .62; font-weight: 600; }
+.ms-chip b { font-variant-numeric: tabular-nums; opacity: .6; font-weight: 600; }
 .ms-chip[aria-pressed="true"] b { opacity: .82; }
 
-/* --- La sección oscura: el estudio ---
- * Un panel, no una pantalla. Vive dentro de la página clara como cualquier
- * otra tarjeta del sistema, con su mismo radio y su misma sombra.
- */
-.ms-stage {
-  --ms-fondo: #15151A;
-  --ms-piso:  #1E1E25;
-  --ms-papel: #F4F4F6;
-  --ms-tenue: #9A9AA6;
-  --ms-linea: rgba(255,255,255,.10);
-
-  background: var(--ms-fondo); color: var(--ms-papel);
-  border-radius: var(--radius); box-shadow: var(--shadow);
-  padding: 4px; overflow: hidden;
-}
-
-/* --- La reja: fotos a sangre dentro del panel oscuro --- */
-.ms-grid {
-  display: grid; gap: 4px;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 148px), 1fr));
-}
-@media (min-width: 700px) { .ms-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); } }
+/* --- Rejilla de productos --- */
+.ms-grid { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 152px), 1fr)); }
+@media (min-width: 700px) { .ms-grid { gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 206px), 1fr)); } }
 
 .ms-tile {
-  position: relative; aspect-ratio: 1; min-width: 0; padding: 0; border: 0;
-  background: var(--ms-piso); cursor: pointer; overflow: hidden; display: block;
-  font: inherit; color: inherit; text-align: left; border-radius: 10px;
+  position: relative; aspect-ratio: 1; min-width: 0; padding: 0; display: block;
+  border: 1px solid var(--ms-linea); border-radius: 13px; overflow: hidden;
+  background: var(--ms-panel); cursor: pointer; font: inherit; color: inherit; text-align: left;
+  transition: border-color .18s ease, transform .18s ease;
+}
+.ms-tile:hover, .ms-tile:focus-visible {
+  border-color: color-mix(in srgb, var(--accent) 65%, transparent); transform: translateY(-2px);
 }
 .ms-tile img {
   width: 100%; height: 100%; object-fit: cover; display: block;
   opacity: 0; transition: opacity .45s ease, transform .45s ease;
 }
 .ms-tile img.visible { opacity: 1; }
-.ms-tile:hover img.visible, .ms-tile:focus-visible img.visible { transform: scale(1.045); }
-@media (prefers-reduced-motion: reduce) { .ms-tile img { transition: opacity .2s ease; } .ms-tile:hover img.visible { transform: none; } }
-.ms-tile:focus-visible { outline: 2px solid #fff; outline-offset: -3px; }
-
+.ms-tile:hover img.visible { transform: scale(1.05); }
+@media (prefers-reduced-motion: reduce) {
+  .ms-tile, .ms-tile img { transition: opacity .2s ease; }
+  .ms-tile:hover { transform: none; } .ms-tile:hover img.visible { transform: none; }
+}
+.ms-tile:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .ms-tile-name {
-  position: absolute; inset: auto 0 0 0; padding: 24px 10px 9px;
-  background: linear-gradient(to top, rgba(0,0,0,.85), rgba(0,0,0,.4) 50%, transparent);
+  position: absolute; inset: auto 0 0 0; padding: 26px 11px 10px;
+  background: linear-gradient(to top, rgba(0,0,0,.88), rgba(0,0,0,.4) 52%, transparent);
   font-size: 12.5px; font-weight: 600; line-height: 1.3; color: #fff;
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
   overflow: hidden; overflow-wrap: anywhere;
 }
-.ms-tile.vacio { box-shadow: inset 0 0 0 1px var(--ms-linea); }
 .ms-tile-hueco {
   position: absolute; inset: 0; display: grid; place-content: center; gap: 6px;
   padding: 12px; text-align: center; color: var(--ms-tenue); font-size: 12px;
@@ -86,94 +184,111 @@
   overflow: hidden; overflow-wrap: anywhere;
 }
 .ms-pill {
-  position: absolute; top: 8px; left: 8px; z-index: 1;
+  position: absolute; top: 9px; left: 9px; z-index: 1;
   background: var(--accent); color: #fff; border-radius: 999px;
   padding: 3px 9px; font-size: 11px; font-weight: 700;
 }
 
 /* --- Vacíos --- */
-.ms-empty { padding: 48px 22px; text-align: center; color: var(--ms-tenue); }
+.ms-empty {
+  border: 1px dashed var(--ms-linea); border-radius: var(--radius);
+  padding: 48px 22px; text-align: center; color: var(--ms-tenue);
+}
 .ms-empty h3 { color: var(--ms-papel); margin: 0 0 6px; font-size: 17px; font-weight: 600; }
 .ms-empty p { margin: 0 auto; max-width: 44ch; font-size: 14.5px; line-height: 1.55; }
 
-/* --- Pantalla de un producto --- */
-.ms-work { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); align-items: start; }
-@media (min-width: 940px) { .ms-work { grid-template-columns: minmax(0, 1fr) minmax(0, 330px); } }
+/* La migaja del encabezado: en un panel propio, volver es parte de la
+   jerarquía (sección → producto), no un botón de acción. */
+.ms-crumb {
+  background: none; border: 0; padding: 0; font: inherit; cursor: pointer;
+  color: inherit; letter-spacing: inherit; text-transform: inherit;
+}
+.ms-crumb:hover { text-decoration: underline; }
+.ms-crumb:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 3px; }
 
-/* El compositor: una tarjeta clara, como los formularios del resto del panel.
-   Los ajustes van en una fila de chips y el costo en el botón, porque si algo
-   se cobra se dice donde se pulsa. */
-.ms-maker { background: var(--surface); border: 1px solid var(--border);
-  border-radius: var(--radius); box-shadow: var(--shadow); padding: 16px; min-width: 0; }
-.ms-maker h2 { margin: 0 0 3px; font-size: 16px; font-weight: 600; }
-.ms-maker-sub { margin: 0 0 14px; font-size: 13px; color: var(--text-2); line-height: 1.5; }
+/* --- Pantalla de un producto: lienzo + compositor --- */
+.ms-work { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); align-items: start; }
+@media (min-width: 1040px) { .ms-work { grid-template-columns: minmax(0, 1fr) minmax(0, 340px); } }
 
-.ms-from-row { display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 13px; }
-.ms-from {
-  width: 50px; height: 50px; flex: none; padding: 0; overflow: hidden; cursor: pointer;
-  border: 2px solid transparent; border-radius: 10px; background: var(--bg);
-  box-shadow: 0 0 0 1px var(--border);
-}
-.ms-from img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.ms-from[aria-pressed="true"] { border-color: var(--accent); box-shadow: none; }
-
-.ms-field { display: block; margin-bottom: 13px; min-width: 0; color: var(--text); }
-.ms-field > span { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
-.ms-field > span em { font-style: normal; font-weight: 400; color: var(--text-2); }
-.ms-field textarea {
-  width: 100%; box-sizing: border-box; font: inherit; font-size: 14.5px; line-height: 1.45;
-  background: var(--surface); color: var(--text);
-  border: 1px solid var(--border-strong, #c9c9d2); border-radius: var(--radius-sm);
-  padding: 10px 11px; min-height: 78px; resize: vertical;
-}
-.ms-opts { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 14px; }
-.ms-sel { position: relative; display: inline-flex; min-width: 0; }
-.ms-sel select {
-  appearance: none; font: inherit; font-size: 13.5px; font-weight: 500;
-  background: var(--bg); color: var(--text); border: 1px solid var(--border);
-  border-radius: 999px; padding: 9px 28px 9px 13px; min-height: 40px; cursor: pointer;
-  max-width: 100%; text-overflow: ellipsis;
-}
-.ms-sel::after {
-  content: ""; position: absolute; right: 12px; top: 50%; width: 7px; height: 7px;
-  pointer-events: none; border-right: 1.6px solid var(--text-2); border-bottom: 1.6px solid var(--text-2);
-  transform: translateY(-70%) rotate(45deg);
-}
-.ms-go {
-  width: 100%; box-sizing: border-box; min-height: 46px; border: 0; border-radius: var(--radius-sm);
-  background: var(--accent); color: #fff; font: inherit; font-size: 15px; font-weight: 600;
-  cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 9px;
-}
-.ms-go:hover:not(:disabled) { background: var(--accent-hover); }
-.ms-go:disabled { opacity: .5; cursor: default; }
-.ms-go span { font-size: 12.5px; font-weight: 600; opacity: .8; }
-.ms-note { margin: 10px 0 0; font-size: 12.5px; color: var(--text-2); line-height: 1.5; }
-
-.ms-field textarea:focus-visible, .ms-sel select:focus-visible, .ms-from:focus-visible,
-.ms-chip:focus-visible, .ms-go:focus-visible {
-  outline: 2px solid var(--accent); outline-offset: 2px;
-}
-
-/* --- Galería del producto, en su panel oscuro --- */
-.ms-gal { display: grid; gap: 4px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr)); }
-@media (min-width: 700px) { .ms-gal { grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr)); } }
+.ms-gal { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr)); }
+@media (min-width: 700px) { .ms-gal { gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr)); } }
 .ms-gal .ms-tile { cursor: default; }
-.ms-gal-head {
-  display: flex; align-items: center; gap: 9px; padding: 10px 10px 12px;
-  font-size: 13px; font-weight: 600; color: var(--ms-papel);
-}
+.ms-gal .ms-tile:hover { transform: none; border-color: var(--ms-linea); }
+.ms-gal-head { margin: 0 0 12px; font-size: 13px; font-weight: 600; color: var(--ms-papel); }
 .ms-gal-head span { font-weight: 400; color: var(--ms-tenue); }
 
 /* En curso: el hueco respira con el color del negocio hasta que llega. */
 .ms-wip {
-  position: relative; aspect-ratio: 1; background: var(--ms-piso); border-radius: 10px;
-  display: grid; place-content: center; gap: 7px; text-align: center; padding: 12px;
-  color: var(--ms-tenue); font-size: 12px; overflow: hidden;
+  position: relative; aspect-ratio: 1; background: var(--ms-panel);
+  border: 1px solid var(--ms-linea); border-radius: 13px; overflow: hidden;
+  display: grid; place-content: center; padding: 12px; text-align: center;
+  color: var(--ms-tenue); font-size: 12px;
 }
 .ms-wip::after {
   content: ""; position: absolute; inset: 0; pointer-events: none;
-  background: radial-gradient(70% 70% at 50% 50%, color-mix(in srgb, var(--accent) 34%, transparent), transparent 72%);
+  background: radial-gradient(70% 70% at 50% 50%, color-mix(in srgb, var(--accent) 38%, transparent), transparent 72%);
   animation: ms-respira 2.2s ease-in-out infinite;
 }
-@keyframes ms-respira { 0%, 100% { opacity: .28; } 50% { opacity: 1; } }
+@keyframes ms-respira { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .ms-wip::after { animation: none; opacity: .5; } }
+
+/* El compositor: una pieza del panel, no una tarjeta clara pegada encima. */
+.ms-maker {
+  background: var(--ms-panel); border: 1px solid var(--ms-linea);
+  border-radius: 16px; padding: 16px; min-width: 0;
+}
+@media (min-width: 1040px) { .ms-maker { position: sticky; top: calc(var(--ms-top) + 22px); } }
+.ms-maker h2 { margin: 0 0 3px; font-size: 15.5px; font-weight: 600; }
+.ms-maker-sub { margin: 0 0 14px; font-size: 12.5px; color: var(--ms-tenue); line-height: 1.5; }
+
+.ms-field { display: block; margin-bottom: 13px; min-width: 0; color: var(--ms-papel); }
+.ms-field > span { display: block; font-size: 12.5px; font-weight: 600; margin-bottom: 7px; }
+.ms-field > span em { font-style: normal; font-weight: 400; color: var(--ms-tenue); }
+.ms-field textarea {
+  width: 100%; box-sizing: border-box; font: inherit; font-size: 14px; line-height: 1.45;
+  background: var(--ms-piso); color: var(--ms-papel);
+  border: 1px solid var(--ms-linea); border-radius: 11px;
+  padding: 11px 12px; min-height: 92px; resize: vertical;
+}
+.ms-field textarea::placeholder { color: var(--ms-tenue); }
+
+.ms-from-row { display: flex; gap: 7px; flex-wrap: wrap; }
+.ms-from {
+  width: 48px; height: 48px; flex: none; padding: 0; overflow: hidden; cursor: pointer;
+  border: 2px solid transparent; border-radius: 11px; background: var(--ms-piso);
+  box-shadow: 0 0 0 1px var(--ms-linea);
+}
+.ms-from img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ms-from[aria-pressed="true"] { border-color: var(--accent); box-shadow: none; }
+
+.ms-opts { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 14px; }
+.ms-sel { position: relative; display: inline-flex; min-width: 0; }
+.ms-sel select {
+  appearance: none; font: inherit; font-size: 13px; font-weight: 500;
+  background: var(--ms-piso); color: var(--ms-papel); border: 1px solid var(--ms-linea);
+  border-radius: 999px; padding: 9px 28px 9px 13px; min-height: 38px; cursor: pointer;
+  max-width: 100%; text-overflow: ellipsis;
+}
+.ms-sel select:hover { background: rgba(255,255,255,.09); }
+.ms-sel select option { background: #16161A; color: var(--ms-papel); }
+.ms-sel::after {
+  content: ""; position: absolute; right: 12px; top: 50%; width: 7px; height: 7px;
+  pointer-events: none; border-right: 1.6px solid var(--ms-tenue); border-bottom: 1.6px solid var(--ms-tenue);
+  transform: translateY(-70%) rotate(45deg);
+}
+
+.ms-go {
+  width: 100%; box-sizing: border-box; min-height: 46px; border: 0; border-radius: 12px;
+  background: var(--accent); color: #fff; font: inherit; font-size: 15px; font-weight: 600;
+  cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+}
+.ms-go:hover:not(:disabled) { background: var(--accent-hover); }
+.ms-go:disabled { opacity: .42; cursor: default; }
+.ms-go span { font-size: 12.5px; font-weight: 600; opacity: .8; }
+.ms-note { margin: 10px 0 0; font-size: 12px; color: var(--ms-tenue); line-height: 1.5; }
+
+.ms-field textarea:focus-visible, .ms-sel select:focus-visible, .ms-from:focus-visible,
+.ms-chip:focus-visible, .ms-go:focus-visible, .ms-salir:focus-visible, .ms-burger:focus-visible,
+.ms-nav:focus-visible {
+  outline: 2px solid var(--accent); outline-offset: 2px;
+}
