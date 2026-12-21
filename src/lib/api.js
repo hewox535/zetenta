@@ -328,6 +328,24 @@ export async function updateProductDetails(id, { name, sku, unit, price, cost, n
 }
 
 export async function deleteProduct(id) {
+  // Las filas de product_media se van solas en cascada, pero los ARCHIVOS no:
+  // se quedaban en Storage para siempre, sin nada que los apuntara y sin forma
+  // de encontrarlos salvo cruzando dos tablas. Se borran antes, mientras
+  // todavía se sabe cuáles eran.
+  const media = unwrap(await supabase.from('product_media')
+    .select('bucket, path, provider').eq('product_id', id));
+  const porBucket = new Map();
+  for (const m of media || []) {
+    if (m.provider && m.provider !== 'supabase') continue;
+    const b = m.bucket || 'product-media';
+    if (!porBucket.has(b)) porBucket.set(b, []);
+    porBucket.get(b).push(m.path);
+  }
+  for (const [bucket, paths] of porBucket) {
+    // Si falla el borrado del archivo no se aborta: dejar un archivo suelto es
+    // molesto, pero dejar el producto a medio borrar es peor.
+    await supabase.storage.from(bucket).remove(paths).catch(() => {});
+  }
   unwrap(await supabase.from('products').delete().eq('id', id));
 }
 

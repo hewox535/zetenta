@@ -343,8 +343,11 @@ export default function Inventory() {
       !termId || (p.product_terms || []).some((pt) => pt.term_id === termId));
   };
   const visibleProducts = (products || []).filter((p) => passes(p, stockFilter));
-  // Con "Con stock" puesto, cuántos agotados coinciden con lo demás (búsqueda, filtros):
-  // se avisa para que un producto recién creado en 0 o buscado no "desaparezca".
+  // Con "Con stock" puesto, cuántos agotados coinciden con lo demás (búsqueda,
+  // filtros). Hay que avisar SIEMPRE que se esconda algo, no solo cuando la
+  // lista queda vacía: en un negocio con cien productos la lista nunca está
+  // vacía, así que el recién creado en 0 desaparecía sin una palabra y el
+  // dueño concluía que no se había guardado y lo volvía a crear.
   const hiddenOut = stockFilter === 'in' ? (products || []).filter((p) => passes(p, 'out')).length : 0;
   const filterables = taxonomies.filter((t) => t.taxonomy_terms.length > 0);
 
@@ -409,6 +412,7 @@ export default function Inventory() {
     e.preventDefault();
     setError(null); setBusy(true);
     const createdKeys = new Set(); // variaciones nuevas que ya quedaron guardadas
+    let creadoId = null;           // el producto recién creado, para no perderlo de vista
     try {
       // Producto simple: además de categorías, lleva propiedades de variación
       // (Talla, Color…) como dato del producto. Con variaciones, esos valores
@@ -451,6 +455,7 @@ export default function Inventory() {
           price: Number(modal.price) || 0, cost: Number(modal.cost) || 0, note: modal.note.trim(),
           categories, variantAxes, variants: modal.trackStock ? variants : variants.map((v) => ({ ...v, stock: 0 })), branchId,
         });
+        creadoId = created.id;
         if (!modal.trackStock) await updateProduct(created.id, { track_stock: false });
         if (Number(modal.iva) !== 16) await updateProduct(created.id, { iva_rate: Number(modal.iva) });
         for (let i = 0; i < (modal.stagedFiles || []).length; i++) {
@@ -546,7 +551,14 @@ export default function Inventory() {
           }
         }
       }
-      await reload();
+      const frescos = await reload();
+      // Si lo que se acaba de crear no pasa el filtro puesto, el filtro cede:
+      // una acción tiene que terminar con su resultado a la vista. Pasa cada
+      // vez que se crea un producto sin escribir cantidad.
+      if (modal.mode === 'create' && creadoId) {
+        const nuevo = (frescos || []).find((x) => x.id === creadoId);
+        if (nuevo && !passes(nuevo, stockFilter)) setStockFilter('all');
+      }
       setModal(null);
     } catch (err) {
       // Si alguna variación nueva alcanzó a guardarse antes del error, el modal
@@ -1147,6 +1159,22 @@ export default function Inventory() {
               ))}
               <button type="button" className="fm-link" onClick={clearFilters}>Limpiar filtros</button>
             </div>
+          )}
+
+          {/* El filtro de entrada esconde lo agotado, y eso incluye lo que
+              acabas de crear sin cantidad. Si esconde algo se dice, siempre:
+              una lista que oculta en silencio hace pensar que no se guardó. */}
+          {hiddenOut > 0 && !offerMode && (
+            <p className="inv-oculto">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6z" fill="none" stroke="currentColor" strokeWidth="1.7"/>
+                <path d="M4 20L20 4" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"/>
+              </svg>
+              {hiddenOut === 1
+                ? 'Hay 1 producto sin stock que no se está mostrando.'
+                : `Hay ${hiddenOut} productos sin stock que no se están mostrando.`}
+              <button type="button" className="fm-link" onClick={() => setStockFilter('all')}>Mostrarlos</button>
+            </p>
           )}
 
           {/* -------- Modo ofertas: aplicar/quitar % o precio fijo a la selección -------- */}
