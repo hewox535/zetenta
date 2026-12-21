@@ -409,3 +409,15 @@
 .np-track .switch { flex: none; margin-top: 2px; }
 .np-track-title { font-size: 14px; font-weight: 650; }
 .np-track p { margin: 2px 0 0; font-size: 13px; }
+
+/* Aviso de lo que el filtro de existencias está escondiendo. Va debajo de los
+   filtros y no dentro del estado vacío: el caso que importa es justo cuando la
+   lista NO está vacía, porque entonces nada delata que falta algo. */
+.inv-oculto {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 8px;
+  margin: 10px 0 0; padding: 9px 12px;
+  background: var(--accent-soft); border-radius: var(--radius-sm);
+  font-size: 13.5px; line-height: 1.4; color: var(--text);
+}
+.inv-oculto svg { width: 16px; height: 16px; flex: none; color: var(--accent); }
+.inv-oculto .fm-link { margin-left: auto; }
